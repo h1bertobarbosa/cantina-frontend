@@ -454,7 +454,7 @@ const logout = () => {
 
 @media (max-width: 959px) {
   .dashboard-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .dashboard-sidebar {
@@ -488,5 +488,18 @@ const logout = () => {
     width: 100%;
     text-align: left;
   }
+}
+</style>
+
+<!-- sem scoped: o Drawer e renderizado direto no body -->
+<style>
+.dashboard-drawer.p-drawer {
+  border: 0;
+  background: linear-gradient(180deg, #102a43 0%, #183a66 100%);
+  color: #fff;
+}
+
+.dashboard-drawer .p-drawer-close-button.p-button {
+  color: #fff;
 }
 </style>

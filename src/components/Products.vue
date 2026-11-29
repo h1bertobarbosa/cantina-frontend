@@ -589,7 +589,7 @@ const executeDeleteProduct = async () => {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw errorData.message || `Erro ${response.status} ao excluir o produto.`;
+      throw new Error(errorData.message || `Erro ${response.status} ao excluir o produto.`);
     }
 
     showDeleteDialog.value = false;
@@ -624,6 +624,7 @@ onMounted(() => {
 <style scoped>
 .products-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
 }
 
