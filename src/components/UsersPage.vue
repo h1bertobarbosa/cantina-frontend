@@ -909,6 +909,7 @@ onMounted(() => {
 <style scoped>
 .users-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
 }
 
