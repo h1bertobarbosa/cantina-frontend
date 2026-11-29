@@ -928,8 +928,8 @@ const confirmDeleteClient = async () => {
     const response = await apiService.delete(`/clients/${clientToDeleteId.value}`);
 
     if (!response.ok) {
-      const data = await response.json();
-      throw data.message || 'Erro ao excluir cliente.';
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || 'Erro ao excluir cliente.');
     }
 
     closeDeleteConfirmDialog();
@@ -942,6 +942,7 @@ const confirmDeleteClient = async () => {
   } catch (error) {
     console.error('Erro ao excluir cliente:', error);
     generalErrorMessages.value = normalizeMessages(error, 'Erro ao excluir cliente.');
+    closeDeleteConfirmDialog();
   } finally {
     deleting.value = false;
   }
