@@ -25,10 +25,7 @@
 | `src/components/*Page.vue`, `SignIn.vue`, `SignUp.vue`, `ChargeHistory.vue`, `DashBoard.vue` | Uma "página" por feature de negócio (Clientes, Produtos, Vendas, Faturas, Usuários, Dashboard, Login/Cadastro, Histórico). Cada uma é autocontida (fetch, validação, CRUD, layout). |
 | `src/components/billings/` | Diálogos de `Billings.vue`. Cada um usa `v-model:visible`, recebe os dados por props e cuida do próprio carregamento, formulário e erros. Os que gravam emitem um evento (ex.: `paid`, `deleted`, `created`) para a página recarregar a lista. `BillingManagementDialog` é dono do extrato e usa `BillingEntryForm` (crédito, débito e venda) e `BillingReversalDialog`; depois de cada lançamento ou estorno ele recarrega o extrato e, se falhar, bloqueia novos lançamentos. `OverpaymentConfirm` pede confirmação quando um pagamento ou crédito passa do saldo. |
 | `src/components/GlobalLoading.vue` | Overlay de loading ligado ao contador do Vuex. |
-| `src/components/CustomPagination.vue`, `ClientCombo.vue`, `CurrencyInput.vue`, `Datepicker.vue` | **Não utilizados** em nenhuma tela atual (ver seção 6 — dívida técnica). |
 | `src/composables/usePaginatedList.js` | Listagem paginada da API: busca com debounce, ordenação, paginação, filtros extras, erros e descarte de respostas antigas. Usado por todas as telas com listagem paginada. |
-| `src/composables/useDisplay.js` | Composable de breakpoint (`mobile`, `smAndDown`, `mdAndUp`) baseado em `window.innerWidth`. |
-| `src/plugins/vuetify.js` | Shim que expõe `$vuetify.display` via `globalProperties` — não é o pacote Vuetify real (não está em `package.json`). Resquício de uma migração. |
 | `src/directives/maska.js` | Diretiva customizada `v-maska` para máscara de telefone (não é o pacote `vue-the-mask`, embora `vue-the-mask` também esteja registrado globalmente em `main.js`). |
 | `src/utils/formatDate.js` | `formatDate` (dd/mm/yyyy), `formatDateHour` (dd/mm/yyyy HH:mm, locale pt-BR) e `formatDateTimeLabel` (data e hora com texto alternativo para valor vazio ou inválido). |
 | `src/utils/currency.js` | `currency`: valor em reais, com `R$ 0,00` para valor vazio ou inválido. |
@@ -125,25 +122,13 @@ Regras de dependência observadas:
 
 **Referência do padrão preferido:** `src/components/ClientsPage.vue`, `src/components/Products.vue`.
 
-### Componentes órfãos não utilizados
+### Bibliotecas de UI substituídas (Vuetify/Bootstrap/FontAwesome)
 
-**Encontrado em:** `src/components/CustomPagination.vue`, `src/components/ClientCombo.vue`, `src/components/CurrencyInput.vue`, `src/components/Datepicker.vue`
+**Problema:** O projeto migrou para PrimeVue/PrimeIcons (ver `LAYOUT_RULES.md`) e os restos das bibliotecas antigas já foram removidos.
 
-**Problema:** Nenhum desses arquivos é importado em nenhum lugar do código atual (confirmado por busca no repositório). Foram substituídos por componentes nativos do PrimeVue (`Paginator`, `Select`, `InputNumber` com `mode="currency"`, `<InputText type="date">`).
+**Faça em vez disso:** Não as reintroduza. Para responsividade, use media queries no CSS. Para ícones, use `pi pi-*` (PrimeIcons). Para paginação, seleção, moeda e data, use `Paginator`, `Select`, `InputNumber` com `mode="currency"` e `<InputText type="date">`.
 
-**Faça em vez disso:** Não importe nem estenda esses componentes em código novo. Use os equivalentes PrimeVue já usados em todas as páginas ativas (`Paginator`, `Select` com `option-label`/`option-value`, `InputNumber` com `mode="currency"` e `locale="pt-BR"`). Considere sinalizar ao time a remoção desses arquivos — não delete sem confirmação explícita, pois pode haver uso planejado desconhecido.
-
-**Referência do padrão preferido:** paginação em `src/components/ClientsPage.vue` (`Paginator`), input de preço em `src/components/Products.vue` (`InputNumber`).
-
-### Resquícios de stacks de UI substituídas (Vuetify/Bootstrap/FontAwesome)
-
-**Encontrado em:** `src/plugins/vuetify.js`, `src/main.js` (imports comentados de `bootstrap` e `@fortawesome/*`), `package.json` (dependência `bootstrap` ainda listada), `src/App.vue` (bloco de CSS legado com classes `.row-offcanvas`, `.card-body .rotate` sem uso aparente nas telas atuais).
-
-**Problema:** O projeto migrou visualmente para PrimeVue/PrimeIcons (ver `LAYOUT_RULES.md`), mas mantém um shim `src/plugins/vuetify.js` (não é o pacote Vuetify real) só para suportar `useDisplay`/`$vuetify.display`, além de CSS e imports mortos de Bootstrap/FontAwesome.
-
-**Faça em vez disso:** Para responsividade, use o composable `src/composables/useDisplay.js` diretamente (`import { useDisplay } from '@/composables/useDisplay'`) em vez de depender de `$vuetify.display`. Para ícones, use `pi pi-*` (PrimeIcons), não FontAwesome. Não reative os imports comentados de Bootstrap/FontAwesome em `main.js`.
-
-**Referência do padrão preferido:** uso de `pi pi-*` em qualquer página atual; `src/layouts/DashboardLayout.vue` para toolbar/drawer responsivos com PrimeVue puro.
+**Referência do padrão preferido:** `src/layouts/DashboardLayout.vue`, `src/components/Products.vue`.
 
 ### Funções auxiliares copiadas por arquivo
 
@@ -212,7 +197,7 @@ Não há comandos de `typecheck` ou `format` definidos em `package.json` — nã
 ## 10. Checklist antes de concluir uma alteração
 
 * [ ] A implementação respeita as fronteiras arquiteturais existentes (componente de página → `apiService` → backend; sem `fetch` direto fora de `apiService`).
-* [ ] Não foi replicado nenhum anti-padrão legado da seção 6 (Options API em telas novas, componentes órfãos, resquícios Vuetify/Bootstrap/FontAwesome sem necessidade).
+* [ ] Não foi replicado nenhum anti-padrão legado da seção 6 (Options API em telas novas, Bootstrap, FontAwesome ou `$vuetify`).
 * [ ] Validações de formulário estão no próprio componente, seguindo o padrão `validate*Form` + `reactive` de erros.
 * [ ] Erros de API são tratados com `try/catch/finally`, normalizados e exibidos via `<Message severity="error">`.
 * [ ] Estilo novo usa as variáveis `--app-*` de `src/assets/dashboard-theme.css` e segue `LAYOUT_RULES.md`.
@@ -223,10 +208,7 @@ Não há comandos de `typecheck` ou `format` definidos em `package.json` — nã
 
 ## 11. Áreas de Atenção
 
-* `src/components/CustomPagination.vue`, `ClientCombo.vue`, `CurrencyInput.vue`, `Datepicker.vue` estão sem uso — investigue com o time antes de removê-los ou de basear código novo neles.
-* `src/plugins/vuetify.js` é um shim, não o pacote Vuetify — qualquer expectativa de API real do Vuetify (temas, diretivas, etc.) não se aplica aqui.
 * `src/components/SignIn.vue` e `SignUp.vue` ainda usam Options API — trate como candidatos a migração oportunista, não como padrão a seguir.
 * Nomes de parâmetros de query (`sortBy` vs `orderBy`) variam por endpoint — sempre confira o contrato real do backend antes de assumir um nome.
 * Os testes automatizados não cobrem componentes e não há typecheck — qualquer alteração de tela depende de validação manual cuidadosa no navegador.
-* `package.json` ainda lista `bootstrap` como dependência apesar de o import estar comentado em `main.js` — não reative sem necessidade explícita.
 * O guard de autenticação do router (`router/index.js`) só verifica a *presença* do token em `localStorage`, não sua validade/expiração — decodificação e tratamento de token expirado/inválido ficam a cargo de cada componente (`DashboardLayout.vue`, `UsersPage.vue` usam `jwt-decode` individualmente).
