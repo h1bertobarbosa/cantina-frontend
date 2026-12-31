@@ -4,7 +4,7 @@
 
 * **Linguagem:** JavaScript (ES2021+), sem TypeScript.
 * **Runtime:** SPA client-side, Vue CLI 5 (`@vue/cli-service`) + webpack.
-* **Frameworks principais:** Vue 3 (Composition API), Vue Router 4, Vuex 4, PrimeVue 4 (`@primeuix/themes` preset Aura) + PrimeIcons.
+* **Frameworks principais:** Vue 3 (Composition API), Vue Router 5, Vuex 4, PrimeVue 4 (`@primeuix/themes` preset Aura) + PrimeIcons.
 * **Persistência:** nenhuma local — toda a persistência é remota via API REST consumida por `fetch` (`src/services/apiService.js`). Autenticação por JWT em `localStorage` (`accessToken`).
 * **Testes:** Vitest + jsdom, em `tests/unit/` (ver seção 8).
 * **Arquitetura:** monólito frontend simples, "page component" por feature — não segue Clean Architecture/MVC formal. Cada tela em `src/components/*Page.vue` (ou equivalente) contém template, estado, chamadas de API e estilos no mesmo arquivo (Single-File Component). Não há camada de "service"/"repository" por entidade — todas as páginas chamam `apiService` diretamente com endpoints REST hardcoded inline.
@@ -171,7 +171,7 @@ Não há fluxos alternativos relevantes (worker/job/CLI) neste repositório — 
 
 ## 8. Estratégia de Testes
 
-Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader`, `billingDisplay`, `currency`, `currencyInput`, `formatDate`, `getInitials`, `normalizeMessages`, `usePaginatedList` e, em `tests/unit/billings/`, os diálogos `BillingPayDialog` e `BillingManagementDialog` (com `BillingEntryForm`, `BillingReversalDialog` e `OverpaymentConfirm`).
+Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader`, `billingDisplay`, `currency`, `currencyInput`, `formatDate`, `getInitials`, `normalizeMessages`, `usePaginatedList`, o guard do `router` e, em `tests/unit/billings/`, os diálogos `BillingPayDialog` e `BillingManagementDialog` (com `BillingEntryForm`, `BillingReversalDialog` e `OverpaymentConfirm`).
 
 Testes de componente usam `@vue/test-utils`, com `apiService` simulado. Monte os diálogos com `openDialog`, de `tests/unit/billings/helpers.js`, e verifique o que o usuário vê, as chamadas à API e os eventos emitidos.
 
