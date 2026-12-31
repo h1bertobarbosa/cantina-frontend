@@ -33,7 +33,7 @@
 import { computed } from 'vue';
 import Checkbox from 'primevue/checkbox';
 import Message from 'primevue/message';
-import { currency } from '../../utils/billingDisplay';
+import { currency } from '../../utils/currency';
 
 // Guarda a diferenca confirmada, e nao um booleano: se o valor mudar, a confirmacao deixa de valer
 const confirmedAmount = defineModel({ type: Number, default: null });

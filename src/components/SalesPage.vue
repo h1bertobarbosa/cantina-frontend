@@ -114,7 +114,7 @@
             <template #body="{ data }">
               <div class="sale-client">
                 <Avatar
-                  :label="getInitials(data.clientName)"
+                  :label="getInitials(data.clientName, 'VD')"
                   shape="circle"
                   class="sale-client__avatar"
                 />
@@ -598,7 +598,10 @@ import Select from 'primevue/select';
 import Tag from 'primevue/tag';
 import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
+import { currency } from '../utils/currency';
 import { formatDate, startOfLocalDay } from '../utils/formatDate';
+import { getInitials } from '../utils/getInitials';
+import { normalizeMessages } from '../utils/normalizeMessages';
 
 const saving = ref(false);
 const deleting = ref(false);
@@ -683,22 +686,6 @@ const saleTotalAmount = computed(() => currentSale.items.reduce(
   0,
 ));
 
-const normalizeMessages = (errorData, fallbackMessage = 'Ocorreu um erro.') => {
-  if (!errorData) {
-    return [fallbackMessage];
-  }
-
-  if (errorData.message) {
-    return Array.isArray(errorData.message) ? errorData.message : [errorData.message];
-  }
-
-  if (typeof errorData === 'string') {
-    return [errorData];
-  }
-
-  return [fallbackMessage];
-};
-
 const resetFormErrors = () => {
   formErrors.clientId = '';
   formErrors.paymentMethod = '';
@@ -710,15 +697,6 @@ const resetCurrentSale = () => {
   Object.assign(newItem, getInitialNewItemData());
 };
 
-const getInitials = (value) => (
-  String(value || '')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'VD'
-);
-
 // Venda comum nao tem etiqueta
 const getEntryLabels = (sale) => [
   sale.isPayment && 'Pagamento',
@@ -728,17 +706,6 @@ const getEntryLabels = (sale) => [
 
 // O estorno chega com valor positivo, mas desfaz o lancamento original
 const getSignedAmount = (sale) => (sale.isReversal ? -Number(sale.amount) : sale.amount);
-
-const currency = (value) => {
-  if (value === null || value === undefined || Number.isNaN(Number(value))) {
-    return 'R$ 0,00';
-  }
-
-  return Number(value).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
-};
 
 const formatDateLabel = (dateString) => {
   if (!dateString) {
