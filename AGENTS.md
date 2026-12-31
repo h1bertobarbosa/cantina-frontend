@@ -26,8 +26,6 @@
 | `src/components/billings/` | Diálogos de `Billings.vue`. Cada um usa `v-model:visible`, recebe os dados por props e cuida do próprio carregamento, formulário e erros. Os que gravam emitem um evento (ex.: `paid`, `deleted`, `created`) para a página recarregar a lista. `BillingManagementDialog` é dono do extrato e usa `BillingEntryForm` (crédito, débito e venda) e `BillingReversalDialog`; depois de cada lançamento ou estorno ele recarrega o extrato e, se falhar, bloqueia novos lançamentos. `OverpaymentConfirm` pede confirmação quando um pagamento ou crédito passa do saldo. |
 | `src/components/GlobalLoading.vue` | Overlay de loading ligado ao contador do Vuex. |
 | `src/composables/usePaginatedList.js` | Listagem paginada da API: busca com debounce, ordenação, paginação, filtros extras, erros e descarte de respostas antigas. Usado por todas as telas com listagem paginada. |
-| `src/composables/useDisplay.js` | Composable de breakpoint (`mobile`, `smAndDown`, `mdAndUp`) baseado em `window.innerWidth`. |
-| `src/plugins/vuetify.js` | Shim que expõe `$vuetify.display` via `globalProperties` — não é o pacote Vuetify real (não está em `package.json`). Resquício de uma migração. |
 | `src/directives/maska.js` | Diretiva customizada `v-maska` para máscara de telefone (não é o pacote `vue-the-mask`, embora `vue-the-mask` também esteja registrado globalmente em `main.js`). |
 | `src/utils/formatDate.js` | `formatDate` (dd/mm/yyyy), `formatDateHour` (dd/mm/yyyy HH:mm, locale pt-BR) e `formatDateTimeLabel` (data e hora com texto alternativo para valor vazio ou inválido). |
 | `src/utils/currency.js` | `currency`: valor em reais, com `R$ 0,00` para valor vazio ou inválido. |
@@ -124,13 +122,11 @@ Regras de dependência observadas:
 
 **Referência do padrão preferido:** `src/components/ClientsPage.vue`, `src/components/Products.vue`.
 
-### Resquício do Vuetify
+### Bibliotecas de UI substituídas (Vuetify/Bootstrap/FontAwesome)
 
-**Encontrado em:** `src/plugins/vuetify.js`
+**Problema:** O projeto migrou para PrimeVue/PrimeIcons (ver `LAYOUT_RULES.md`) e os restos das bibliotecas antigas já foram removidos.
 
-**Problema:** O projeto migrou para PrimeVue/PrimeIcons (ver `LAYOUT_RULES.md`), mas mantém esse shim, que não é o pacote Vuetify real. Nenhuma tela usa `$vuetify`.
-
-**Faça em vez disso:** Para responsividade, use CSS ou o composable `src/composables/useDisplay.js`. Para ícones, use `pi pi-*` (PrimeIcons). Para paginação, seleção, moeda e data, use `Paginator`, `Select`, `InputNumber` com `mode="currency"` e `<InputText type="date">`. Não reintroduza Bootstrap nem FontAwesome.
+**Faça em vez disso:** Não as reintroduza. Para responsividade, use media queries no CSS. Para ícones, use `pi pi-*` (PrimeIcons). Para paginação, seleção, moeda e data, use `Paginator`, `Select`, `InputNumber` com `mode="currency"` e `<InputText type="date">`.
 
 **Referência do padrão preferido:** `src/layouts/DashboardLayout.vue`, `src/components/Products.vue`.
 
@@ -212,7 +208,6 @@ Não há comandos de `typecheck` ou `format` definidos em `package.json` — nã
 
 ## 11. Áreas de Atenção
 
-* `src/plugins/vuetify.js` é um shim, não o pacote Vuetify — qualquer expectativa de API real do Vuetify (temas, diretivas, etc.) não se aplica aqui.
 * `src/components/SignIn.vue` e `SignUp.vue` ainda usam Options API — trate como candidatos a migração oportunista, não como padrão a seguir.
 * Nomes de parâmetros de query (`sortBy` vs `orderBy`) variam por endpoint — sempre confira o contrato real do backend antes de assumir um nome.
 * Os testes automatizados não cobrem componentes e não há typecheck — qualquer alteração de tela depende de validação manual cuidadosa no navegador.

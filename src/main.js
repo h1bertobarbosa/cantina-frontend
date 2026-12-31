@@ -8,7 +8,6 @@ import store from "./store";
 import App from "./App.vue";
 import router from "./router";
 import "./assets/dashboard-theme.css";
-import vuetify from "./plugins/vuetify";
 import { vMaska } from "./directives/maska";
 
 const app = createApp(App);
@@ -26,6 +25,5 @@ app.use(PrimeVue, {
   },
 });
 app.use(ToastService);
-app.use(vuetify);
 
 app.mount("#app");
