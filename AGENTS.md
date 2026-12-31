@@ -33,6 +33,7 @@
 | `src/utils/formatDate.js` | `formatDate` (dd/mm/yyyy), `formatDateHour` (dd/mm/yyyy HH:mm, locale pt-BR) e `formatDateTimeLabel` (data e hora com texto alternativo para valor vazio ou inválido). |
 | `src/utils/currency.js` | `currency`: valor em reais, com `R$ 0,00` para valor vazio ou inválido. |
 | `src/utils/openPage.js` | `openPage(url)`: carrega a página do zero, fora do router. |
+| `src/utils/userRoles.js` | Papéis de usuário: rótulos, opções do formulário, `canManageUsers` e `canViewAudit`. Só controla o que aparece na tela; a permissão é do backend. |
 | `src/utils/getInitials.js` | `getInitials(value, fallback)`: iniciais do avatar das listas. |
 | `src/utils/normalizeMessages.js` | `normalizeMessages(error, fallback)`: transforma um erro ou o corpo da resposta em lista de mensagens. |
 | `src/utils/currencyInput.js` | `handleCurrencyDecimalKey`: aceita ponto como vírgula decimal nos `InputNumber` de moeda. |

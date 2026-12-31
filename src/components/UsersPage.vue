@@ -14,6 +14,7 @@
       </div>
 
       <Button
+        v-if="canManage"
         label="Adicionar usuário"
         icon="pi pi-plus"
         @click="openAddUserDialog"
@@ -98,6 +99,15 @@
             sortable
           />
 
+          <Column header="Perfil">
+            <template #body="{ data }">
+              <Tag
+                :value="roleLabels[data.role]"
+                :severity="data.role === 'operator' ? 'secondary' : 'info'"
+              />
+            </template>
+          </Column>
+
           <Column
             field="created_at"
             header="Criado em"
@@ -124,6 +134,7 @@
                   @click="openViewUserDialog(data)"
                 />
                 <Button
+                  v-if="canChange(data)"
                   icon="pi pi-pencil"
                   text
                   rounded
@@ -132,6 +143,7 @@
                   @click="openEditUserDialog(data)"
                 />
                 <Button
+                  v-if="canChange(data) || isCurrentUser(data.id)"
                   icon="pi pi-key"
                   text
                   rounded
@@ -140,6 +152,7 @@
                   @click="openPasswordDialog(data)"
                 />
                 <Button
+                  v-if="canChange(data)"
                   icon="pi pi-trash"
                   text
                   rounded
@@ -231,6 +244,24 @@
           </div>
 
           <div
+            v-if="!isCurrentUser(currentUser.id)"
+            class="field-block"
+          >
+            <label
+              class="field-label"
+              for="user-role"
+            >Perfil</label>
+            <Select
+              v-model="currentUser.role"
+              input-id="user-role"
+              :options="assignableRoleOptions"
+              option-label="label"
+              option-value="value"
+            />
+            <small>Administradores podem gerenciar os usuários da conta.</small>
+          </div>
+
+          <div
             v-if="!isEditing"
             class="field-block"
           >
@@ -292,6 +323,10 @@
         <div class="details-item">
           <span class="details-item__label">Email</span>
           <strong>{{ currentUserDetails.email || 'N/A' }}</strong>
+        </div>
+        <div class="details-item">
+          <span class="details-item__label">Perfil</span>
+          <strong>{{ roleLabels[currentUserDetails.role] || 'N/A' }}</strong>
         </div>
         <div class="details-item">
           <span class="details-item__label">Criado em</span>
@@ -456,12 +491,15 @@ import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Paginator from 'primevue/paginator';
 import Password from 'primevue/password';
+import Select from 'primevue/select';
+import Tag from 'primevue/tag';
 import { jwtDecode } from 'jwt-decode';
 import { usePaginatedList } from '@/composables/usePaginatedList';
 import { apiService } from '@/services/apiService';
 import { formatDateTimeLabel } from '@/utils/formatDate';
 import { getInitials } from '@/utils/getInitials';
 import { normalizeMessages } from '@/utils/normalizeMessages';
+import { assignableRoleOptions, canManageUsers, roleLabels } from '@/utils/userRoles';
 
 const {
   items: users,
@@ -498,6 +536,7 @@ const currentUser = reactive({
   name: '',
   email: '',
   password: '',
+  role: 'operator',
 });
 const currentUserDetails = ref({});
 const passwordTarget = ref({});
@@ -507,6 +546,7 @@ const dialogErrorMessages = ref([]);
 const passwordErrorMessages = ref([]);
 
 const currentUserId = ref(null);
+const canManage = ref(false);
 
 const userFormErrors = reactive({
   name: '',
@@ -526,11 +566,16 @@ const passwordFormErrors = reactive({
 
 const isCurrentUser = (userId) => userId && userId === currentUserId.value;
 
+// Só o próprio auditor altera o acesso dele
+const canChange = (user) => canManage.value
+  && (user.role !== 'auditor' || isCurrentUser(user.id));
+
 const resetCurrentUser = () => {
   currentUser.id = null;
   currentUser.name = '';
   currentUser.email = '';
   currentUser.password = '';
+  currentUser.role = 'operator';
 };
 
 const resetUserFormErrors = () => {
@@ -580,6 +625,7 @@ const openEditUserDialog = (user) => {
   currentUser.id = user.id;
   currentUser.name = user.name;
   currentUser.email = user.email;
+  currentUser.role = user.role;
   currentUser.password = '';
   resetUserFormErrors();
   dialogErrorMessages.value = [];
@@ -608,6 +654,10 @@ const saveUser = async () => {
       name: String(currentUser.name).trim(),
       email: String(currentUser.email).trim(),
     };
+    // Ninguém altera o próprio perfil
+    if (!isCurrentUser(currentUser.id)) {
+      payload.role = currentUser.role;
+    }
 
     let response;
     if (isEditing.value) {
@@ -791,6 +841,7 @@ const loadCurrentUserId = () => {
   try {
     const decodedToken = jwtDecode(accessToken);
     currentUserId.value = decodedToken.sub || null;
+    canManage.value = canManageUsers(decodedToken);
   } catch (error) {
     currentUserId.value = null;
   }

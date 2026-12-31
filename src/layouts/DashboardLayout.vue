@@ -151,13 +151,13 @@ import Avatar from 'primevue/avatar';
 import Button from 'primevue/button';
 import Drawer from 'primevue/drawer';
 import Toolbar from 'primevue/toolbar';
+import { canViewAudit } from '../utils/userRoles';
 
 const route = useRoute();
 const router = useRouter();
 
 const mobileDrawerVisible = ref(false);
 const appVersion = process.env.VUE_APP_VERSION;
-const auditAllowedEmail = 'humberto.obarbosa@gmail.com';
 
 const baseNavigationItems = [
   { label: 'Dashboard', to: '/dashboard', icon: 'pi-home' },
@@ -189,9 +189,8 @@ const getDecodedUser = () => {
 };
 
 const currentUser = computed(() => getDecodedUser());
-const canViewAudit = computed(() => currentUser.value?.email === auditAllowedEmail);
 const navigationItems = computed(() => (
-  canViewAudit.value
+  canViewAudit(currentUser.value)
     ? [
       ...baseNavigationItems,
       { label: 'Auditoria', to: '/dashboard/audit', icon: 'pi-shield' },

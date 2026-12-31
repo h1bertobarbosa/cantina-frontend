@@ -1,8 +1,7 @@
 import { createWebHistory, createRouter, START_LOCATION } from "vue-router";
 import { jwtDecode } from "jwt-decode";
 import { openPage } from "../utils/openPage";
-
-const auditAllowedEmail = "humberto.obarbosa@gmail.com";
+import { canViewAudit } from "../utils/userRoles";
 
 const getTokenUser = () => {
   const accessToken = localStorage.getItem("accessToken");
@@ -130,7 +129,7 @@ router.beforeEach((to) => {
     return "/signin";
   }
 
-  if (requiresAudit && user?.email !== auditAllowedEmail) {
+  if (requiresAudit && !canViewAudit(user)) {
     return "/dashboard";
   }
 });
