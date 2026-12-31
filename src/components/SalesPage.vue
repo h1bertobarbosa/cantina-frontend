@@ -192,14 +192,18 @@
                   aria-label="Detalhes"
                   @click="openViewSaleDialog(data)"
                 />
-                <Button
-                  icon="pi pi-trash"
-                  text
-                  rounded
-                  severity="danger"
-                  aria-label="Excluir"
-                  @click="openDeleteConfirmDialog(data.id)"
-                />
+                <!-- O title fica no span porque o botao desativado nao recebe o mouse -->
+                <span :title="data.billingId ? LINKED_SALE_MESSAGE : undefined">
+                  <Button
+                    icon="pi pi-trash"
+                    text
+                    rounded
+                    severity="danger"
+                    :aria-label="data.billingId ? `Excluir indisponivel. ${LINKED_SALE_MESSAGE}` : 'Excluir'"
+                    :disabled="Boolean(data.billingId)"
+                    @click="openDeleteConfirmDialog(data.id)"
+                  />
+                </span>
               </div>
             </template>
           </Column>
@@ -462,6 +466,14 @@
       :breakpoints="{ '960px': '90vw' }"
       @hide="closeDetailsDialog"
     >
+      <Message
+        v-if="saleToView.billingId"
+        severity="info"
+        class="details-message"
+      >
+        {{ LINKED_SALE_MESSAGE }}
+      </Message>
+
       <div class="details-grid">
         <div class="details-item">
           <span class="details-item__label">ID</span>
@@ -632,6 +644,8 @@ const getInitialNewItemData = () => ({
   quantity: 1,
 });
 
+// A API recusa excluir lancamento vinculado a fatura; sem billingId na resposta, o botao continua ativo
+const LINKED_SALE_MESSAGE = 'Lancamento vinculado a uma fatura. Correcoes sao feitas em Faturas.';
 const currentSale = reactive(getInitialSaleData());
 const newItem = reactive(getInitialNewItemData());
 const formErrors = reactive({
@@ -971,6 +985,10 @@ onMounted(() => {
 .page-message,
 .dialog-message {
   margin: 0;
+}
+
+.details-message {
+  margin: 0 0 16px;
 }
 
 .message-list {
