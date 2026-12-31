@@ -519,6 +519,7 @@ import Select from 'primevue/select';
 import { apiService } from '../services/apiService';
 import { vMaska } from '../directives/maska';
 import { formatDateHour } from '../utils/formatDate';
+import { normalizeMessages } from '../utils/normalizeMessages';
 
 const clients = ref([]);
 const loading = ref(false);
@@ -589,18 +590,6 @@ const eligibleDependents = computed(() => {
 
 const getOrderDir = () => (sortOrder.value === -1 ? 'desc' : 'asc');
 
-const normalizeMessages = (error, fallbackMessage) => {
-  if (Array.isArray(error)) {
-    return error;
-  }
-
-  if (error?.message) {
-    return Array.isArray(error.message) ? error.message : [error.message];
-  }
-
-  return [fallbackMessage];
-};
-
 const resetFormErrors = () => {
   formErrors.name = '';
   formErrors.phone = '';
@@ -653,7 +642,10 @@ const formatDateWithHour = (dateString) => {
   }
 };
 
+// so a resposta da ultima busca pode atualizar a lista
+let latestRequest = 0;
 const fetchClients = async () => {
+  const request = ++latestRequest;
   loading.value = true;
   generalErrorMessages.value = [];
 
@@ -672,6 +664,10 @@ const fetchClients = async () => {
     const response = await apiService.get(`/clients?${params.toString()}`);
     const data = await response.json();
 
+    if (request !== latestRequest) {
+      return;
+    }
+
     if (!response.ok) {
       throw data.message || `Erro ${response.status}: Falha ao buscar clientes.`;
     }
@@ -681,10 +677,16 @@ const fetchClients = async () => {
     pageSize.value = Number(data.meta?.perPage || pageSize.value);
     totalRecords.value = Number(data.meta?.total || 0);
   } catch (error) {
+    if (request !== latestRequest) {
+      return;
+    }
+
     console.error('Erro ao buscar clientes:', error);
     generalErrorMessages.value = normalizeMessages(error, 'Erro ao buscar clientes.');
   } finally {
-    loading.value = false;
+    if (request === latestRequest) {
+      loading.value = false;
+    }
   }
 };
 
@@ -901,6 +903,7 @@ const removeDependent = async () => {
   } catch (error) {
     console.error('Erro ao remover dependente:', error);
     dependencyErrorMessages.value = normalizeMessages(error, 'Erro ao remover dependente.');
+    closeRemoveDependencyDialog();
   } finally {
     removingDependency.value = false;
   }

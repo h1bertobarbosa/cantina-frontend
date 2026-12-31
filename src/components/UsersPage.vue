@@ -575,13 +575,20 @@ const buildUsersQuery = () => {
   return params.toString();
 };
 
+// so a resposta da ultima busca pode atualizar a lista
+let latestRequest = 0;
 const fetchUsers = async () => {
+  const request = ++latestRequest;
   loading.value = true;
   errorMessages.value = [];
 
   try {
     const response = await apiService.get(`/users?${buildUsersQuery()}`);
     const data = await response.json();
+
+    if (request !== latestRequest) {
+      return;
+    }
 
     if (!response.ok) {
       users.value = [];
@@ -595,12 +602,18 @@ const fetchUsers = async () => {
     pagination.perPage = Number(data.meta?.perPage || pagination.perPage);
     pagination.total = Number(data.meta?.total || 0);
   } catch (error) {
+    if (request !== latestRequest) {
+      return;
+    }
+
     console.error('Fetch Users Error:', error);
     if (!errorMessages.value.length) {
       errorMessages.value = ['Ocorreu um erro inesperado ao buscar usuarios.'];
     }
   } finally {
-    loading.value = false;
+    if (request === latestRequest) {
+      loading.value = false;
+    }
   }
 };
 

@@ -140,13 +140,13 @@ Regras de dependência observadas:
 
 ### `normalizeMessages` e helpers de formatação duplicados por arquivo
 
-**Encontrado em:** `src/components/ClientsPage.vue`, `Products.vue`, `SalesPage.vue`, `Billings.vue`, `UsersPage.vue`, `ChargeHistory.vue`, `SignIn.vue`
+**Encontrado em:** `src/components/SalesPage.vue`, `Billings.vue`, `UsersPage.vue`, `ChargeHistory.vue`, `AuditLogs.vue`, `SignIn.vue`, `SignUp.vue` (`normalizeMessages`); quase todas as páginas (`currency`/`getInitials`)
 
 **Problema:** Cada página redefine sua própria função `normalizeMessages`/`normalizeApiMessages` e sua própria função `currency`/`getInitials`, com pequenas variações de assinatura, em vez de reutilizar uma implementação de `src/utils/`.
 
 **Faça em vez disso:** Este é o padrão real e dominante hoje — não centralize preventivamente numa refatoração isolada não solicitada. Se uma tarefa já exigir tocar em várias dessas páginas, é aceitável extrair `normalizeMessages`, `currency` e `getInitials` para `src/utils/`, mas isso deve ser uma decisão explícita da tarefa, não um efeito colateral.
 
-**Referência do padrão preferido (já centralizado):** `src/utils/formatDate.js`, que é reutilizado corretamente pelas páginas via import.
+**Referência do padrão preferido (já centralizado):** `src/utils/formatDate.js` e `src/utils/normalizeMessages.js` (usado por `ClientsPage.vue` e `Products.vue`), reutilizados corretamente pelas páginas via import.
 
 ### Query params de paginação/ordenação inconsistentes entre endpoints
 
@@ -177,7 +177,7 @@ Não há fluxos alternativos relevantes (worker/job/CLI) neste repositório — 
 
 ## 8. Estratégia de Testes
 
-Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader` e `formatDate`; componentes `.vue` ainda não têm testes nem o plugin necessário para carregá-los no Vitest.
+Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader`, `formatDate` e `normalizeMessages`; componentes `.vue` ainda não têm testes nem o plugin necessário para carregá-los no Vitest.
 
 O workflow `.github/workflows/ci.yml` roda lint, testes e build apenas em PRs (ao abrir e a cada push neles), não no merge. O `deploy.yml` repete essas verificações antes de publicar uma tag.
 

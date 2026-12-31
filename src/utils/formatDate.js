@@ -1,6 +1,36 @@
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+// yyyy-mm-dd no fuso local. Em UTC, um horario a noite no Brasil ja cai no dia seguinte.
+export function toInputDate(value) {
+  // sem horario nao ha fuso a converter
+  if (DATE_ONLY.test(value)) {
+    return value;
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    throw new RangeError("Data invalida");
+  }
+
+  // vendas antigas gravaram so a data, como meia-noite exata em UTC
+  if (date.getTime() % DAY_IN_MS === 0) {
+    return date.toISOString().split("T")[0];
+  }
+
+  const year = String(date.getFullYear()).padStart(4, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+// Inicio do dia local de um yyyy-mm-dd, para filtrar pelo mesmo dia que a tela mostra
+export function startOfLocalDay(inputDate) {
+  return new Date(`${inputDate}T00:00:00`).toISOString();
+}
+
 export function formatDate(date) {
-  const dateString = new Date(date).toISOString().split("T")[0];
-  const [year, month, day] = dateString.split("-");
+  const [year, month, day] = toInputDate(date).split("-");
   return `${day}/${month}/${year}`;
 }
 export function formatDateHour(date) {

@@ -382,13 +382,20 @@ const fetchAccounts = async () => {
   }
 };
 
+// so a resposta da ultima busca pode atualizar a lista
+let latestRequest = 0;
 const fetchRecords = async () => {
+  const request = ++latestRequest;
   loading.value = true;
   errorMessages.value = [];
 
   try {
     const response = await apiService.get(`/logs?${buildAuditQuery()}`);
     const data = await response.json();
+
+    if (request !== latestRequest) {
+      return;
+    }
 
     if (!response.ok) {
       records.value = [];
@@ -402,12 +409,18 @@ const fetchRecords = async () => {
     pagination.perPage = Number(data.meta?.perPage || pagination.perPage);
     pagination.total = Number(data.meta?.total || 0);
   } catch (error) {
+    if (request !== latestRequest) {
+      return;
+    }
+
     console.error('Fetch Audit Logs Error:', error);
     if (!errorMessages.value.length) {
       errorMessages.value = ['Ocorreu um erro inesperado ao buscar os logs.'];
     }
   } finally {
-    loading.value = false;
+    if (request === latestRequest) {
+      loading.value = false;
+    }
   }
 };
 
