@@ -9,6 +9,20 @@ const paymentMethodLabelMap = Object.freeze({
   TO_RECEIVE: 'A receber',
 });
 
+export const paymentMethodOptions = [
+  { label: 'PIX', value: 'PIX' },
+  { label: 'Cartao de credito', value: 'CREDIT_CARD' },
+  { label: 'Cartao de debito', value: 'DEBIT_CARD' },
+  { label: 'Boleto', value: 'BOLETO' },
+  { label: 'Dinheiro', value: 'CASH' },
+  { label: 'A receber', value: 'TO_RECEIVE' },
+];
+
+// Sem "A receber": opcoes para registrar um pagamento ja recebido
+export const receivedPaymentMethodOptions = paymentMethodOptions.filter(
+  (option) => option.value !== 'TO_RECEIVE',
+);
+
 export const currency = (value) => {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
     return 'R$ 0,00';

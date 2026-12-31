@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   formatDate,
   formatDateHour,
+  getTodayString,
   startOfLocalDay,
   toInputDate,
 } from "../../src/utils/formatDate";
@@ -56,5 +57,15 @@ describe("formatDateHour", () => {
     expect(formatDateHour("2026-03-05T15:30:00.000Z")).toMatch(
       /^05\/03\/2026,? 12:30$/
     );
+  });
+});
+
+describe("getTodayString", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("usa o dia local, mesmo quando ja e o dia seguinte em UTC", () => {
+    vi.useFakeTimers({ now: new Date("2026-03-06T01:30:00Z") });
+
+    expect(getTodayString()).toBe("2026-03-05");
   });
 });

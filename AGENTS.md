@@ -23,7 +23,7 @@
 | `src/helper/authHeader.js` | Monta header `Authorization: Bearer <token>` a partir do `localStorage`. |
 | `src/layouts/DashboardLayout.vue` | Layout autenticado: sidebar, drawer mobile, toolbar, navegação e logout. Envolve todas as rotas `/dashboard/*`. |
 | `src/components/*Page.vue`, `SignIn.vue`, `SignUp.vue`, `ChargeHistory.vue`, `DashBoard.vue` | Uma "página" por feature de negócio (Clientes, Produtos, Vendas, Faturas, Usuários, Dashboard, Login/Cadastro, Histórico). Cada uma é autocontida (fetch, validação, CRUD, layout). |
-| `src/components/billings/` | Diálogos extraídos de `Billings.vue` (Detalhes, Itens e Resumo). Cada um recebe `billing` e `v-model:visible`, e carrega os próprios dados ao abrir. |
+| `src/components/billings/` | Diálogos extraídos de `Billings.vue` (Detalhes, Itens, Resumo, Pagar, Excluir e Cobrança manual). Cada um usa `v-model:visible`, recebe os dados por props e cuida do próprio carregamento, formulário e erros. Os que gravam emitem um evento (`paid`, `deleted`, `saved`) para a página recarregar a lista. |
 | `src/components/GlobalLoading.vue` | Overlay de loading ligado ao contador do Vuex. |
 | `src/components/CustomPagination.vue`, `ClientCombo.vue`, `CurrencyInput.vue`, `Datepicker.vue` | **Não utilizados** em nenhuma tela atual (ver seção 6 — dívida técnica). |
 | `src/composables/usePaginatedList.js` | Listagem paginada da API: busca com debounce, ordenação, paginação, filtros extras, erros e descarte de respostas antigas. Usado por todas as telas com listagem paginada. |
@@ -31,7 +31,8 @@
 | `src/plugins/vuetify.js` | Shim que expõe `$vuetify.display` via `globalProperties` — não é o pacote Vuetify real (não está em `package.json`). Resquício de uma migração. |
 | `src/directives/maska.js` | Diretiva customizada `v-maska` para máscara de telefone (não é o pacote `vue-the-mask`, embora `vue-the-mask` também esteja registrado globalmente em `main.js`). |
 | `src/utils/formatDate.js` | `formatDate` (dd/mm/yyyy) e `formatDateHour` (dd/mm/yyyy HH:mm, locale pt-BR). |
-| `src/utils/billingDisplay.js` | Formatação de faturas (moeda, valor com sinal, status e método de pagamento), usada por `Billings.vue` e seus diálogos. |
+| `src/utils/currencyInput.js` | `handleCurrencyDecimalKey`: aceita ponto como vírgula decimal nos `InputNumber` de moeda. |
+| `src/utils/billingDisplay.js` | Exibição de faturas (moeda, valor com sinal, status, método de pagamento e suas opções), usada por `Billings.vue` e seus diálogos. |
 | `src/assets/dashboard-theme.css` | Fonte única de verdade para variáveis visuais globais (`--app-*`) e overrides de componentes PrimeVue. |
 | `LAYOUT_RULES.md` | Regras de UI/UX obrigatórias para qualquer tela nova ou refatorada — leia antes de mexer em layout. |
 | `docker/` | `Dockerfile` + `nginx.conf` para build de produção servido via Nginx. |
@@ -180,7 +181,7 @@ Não há fluxos alternativos relevantes (worker/job/CLI) neste repositório — 
 
 ## 8. Estratégia de Testes
 
-Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader`, `billingDisplay`, `formatDate`, `normalizeMessages` e `usePaginatedList`; componentes `.vue` ainda não têm testes nem o plugin necessário para carregá-los no Vitest.
+Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader`, `billingDisplay`, `currencyInput`, `formatDate`, `normalizeMessages` e `usePaginatedList`; componentes `.vue` ainda não têm testes nem o plugin necessário para carregá-los no Vitest.
 
 O workflow `.github/workflows/ci.yml` roda lint, testes e build apenas em PRs (ao abrir e a cada push neles), não no merge. O `deploy.yml` repete essas verificações antes de publicar uma tag.
 

@@ -23,7 +23,7 @@
         <Button
           label="Historico de cobranca"
           icon="pi pi-plus"
-          @click="openManualBillingDialog"
+          @click="showManualBillingDialog = true"
         />
       </div>
     </header>
@@ -90,7 +90,7 @@
             <Select
               id="billings-method-filter"
               v-model="filters.paymentMethod"
-              :options="paymentMethodFilterOptions"
+              :options="paymentMethodOptions"
               option-label="label"
               option-value="value"
               placeholder="Todos os metodos"
@@ -386,7 +386,7 @@
               <label for="management-method">Metodo de pagamento</label><Select
                 id="management-method"
                 v-model="managementForm.paymentMethod"
-                :options="paymentMethodDialogOptions"
+                :options="receivedPaymentMethodOptions"
                 option-label="label"
                 option-value="value"
                 :disabled="savingManagement"
@@ -717,342 +717,36 @@
 
     <BillingDetailsDialog
       v-model:visible="showDetailsDialog"
-      :billing="viewedBilling"
+      :billing="selectedBilling"
     />
 
-    <Dialog
+    <BillingPayDialog
       v-model:visible="showPayDialog"
-      modal
-      header="Pagar fatura"
-      :style="{ width: '32rem' }"
-      :breakpoints="{ '960px': '92vw' }"
-      @hide="closePayDialog"
-    >
-      <Message
-        v-if="payErrorMessages.length"
-        severity="error"
-        class="dialog-message"
-      >
-        <ul class="message-list">
-          <li
-            v-for="(error, index) in payErrorMessages"
-            :key="`billing-pay-error-${index}`"
-          >
-            {{ error }}
-          </li>
-        </ul>
-      </Message>
-
-      <form
-        class="dialog-form"
-        @submit.prevent="confirmPayBilling"
-      >
-        <div class="details-grid details-grid--compact">
-          <div class="details-item">
-            <span class="details-item__label">Fatura</span>
-            <strong>{{ currentBilling.description || 'N/A' }}</strong>
-          </div>
-          <div class="details-item">
-            <span class="details-item__label">Saldo atual</span>
-            <strong>{{ currency(currentBilling.amount) }}</strong>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="field-block">
-            <label
-              class="field-label"
-              for="billing-pay-method"
-            >Metodo de pagamento</label>
-            <Select
-              id="billing-pay-method"
-              v-model="payForm.paymentMethod"
-              :options="paymentMethodDialogOptions"
-              option-label="label"
-              option-value="value"
-              placeholder="Selecione um metodo"
-              :invalid="Boolean(payFormErrors.paymentMethod)"
-            />
-            <small
-              v-if="payFormErrors.paymentMethod"
-              class="field-error"
-            >
-              {{ payFormErrors.paymentMethod }}
-            </small>
-          </div>
-
-          <div class="field-block">
-            <label
-              class="field-label"
-              for="billing-pay-amount"
-            >Valor a pagar</label>
-            <InputNumber
-              id="billing-pay-amount"
-              v-model="payForm.amount"
-              mode="currency"
-              currency="BRL"
-              currency-display="symbol"
-              locale="pt-BR"
-              :min="0"
-              :min-fraction-digits="2"
-              :max-fraction-digits="2"
-              fluid
-              :invalid="Boolean(payFormErrors.amount)"
-              @keydown="handleCurrencyDecimalKey"
-            />
-            <small
-              v-if="payFormErrors.amount"
-              class="field-error"
-            >
-              {{ payFormErrors.amount }}
-            </small>
-          </div>
-        </div>
-
-        <div class="dialog-actions">
-          <Button
-            label="Cancelar"
-            severity="secondary"
-            variant="text"
-            type="button"
-            @click="closePayDialog"
-          />
-          <Button
-            label="Confirmar pagamento"
-            type="submit"
-            :loading="savingPay"
-          />
-        </div>
-      </form>
-    </Dialog>
+      :billing="selectedBilling"
+      @paid="fetchBillings"
+    />
 
     <BillingItemsDialog
       v-model:visible="showItemsDialog"
-      :billing="viewedBilling"
+      :billing="selectedBilling"
     />
 
     <BillingReceiptDialog
       v-model:visible="showReceiptDialog"
-      :billing="viewedBilling"
+      :billing="selectedBilling"
     />
 
-    <Dialog
+    <BillingDeleteDialog
       v-model:visible="showDeleteDialog"
-      modal
-      header="Confirmar exclusao"
-      :style="{ width: '34rem' }"
-      :breakpoints="{ '960px': '92vw' }"
-      @hide="closeDeleteDialog"
-    >
-      <Message
-        v-if="deleteErrorMessages.length"
-        severity="error"
-        class="dialog-message"
-      >
-        <ul class="message-list">
-          <li
-            v-for="(error, index) in deleteErrorMessages"
-            :key="`billing-delete-error-${index}`"
-          >
-            {{ error }}
-          </li>
-        </ul>
-      </Message>
+      :billing="selectedBilling"
+      @deleted="reloadAfterRemoval"
+    />
 
-      <form
-        class="dialog-form"
-        @submit.prevent="confirmDeleteBilling"
-      >
-        <div class="details-grid details-grid--compact">
-          <div class="details-item">
-            <span class="details-item__label">Cliente</span>
-            <strong>{{ billingToDelete.clientName || 'N/A' }}</strong>
-          </div>
-          <div class="details-item">
-            <span class="details-item__label">Valor</span>
-            <strong>{{ currency(billingToDelete.amount) }}</strong>
-          </div>
-        </div>
-
-        <p class="delete-text">
-          Esta acao nao pode ser desfeita. Informe uma observacao para registrar a exclusao.
-        </p>
-
-        <div class="field-block">
-          <label
-            class="field-label"
-            for="billing-delete-obs"
-          >Observacao</label>
-          <Textarea
-            id="billing-delete-obs"
-            v-model="deleteObservation"
-            rows="4"
-            auto-resize
-            :invalid="Boolean(deleteFormError)"
-          />
-          <small
-            v-if="deleteFormError"
-            class="field-error"
-          >
-            {{ deleteFormError }}
-          </small>
-        </div>
-
-        <div class="dialog-actions">
-          <Button
-            label="Cancelar"
-            severity="secondary"
-            variant="text"
-            type="button"
-            @click="closeDeleteDialog"
-          />
-          <Button
-            label="Excluir fatura"
-            severity="danger"
-            type="submit"
-            :loading="deletingBilling"
-          />
-        </div>
-      </form>
-    </Dialog>
-
-    <Dialog
+    <ManualChargeDialog
       v-model:visible="showManualBillingDialog"
-      modal
-      header="Registrar cobranca no historico"
-      :style="{ width: '42rem' }"
-      :breakpoints="{ '960px': '95vw' }"
-      @hide="closeManualBillingDialog"
-    >
-      <Message
-        v-if="manualBillingErrors.length"
-        severity="error"
-        class="dialog-message"
-      >
-        <ul class="message-list">
-          <li
-            v-for="(error, index) in manualBillingErrors"
-            :key="`billing-manual-error-${index}`"
-          >
-            {{ error }}
-          </li>
-        </ul>
-      </Message>
-
-      <form
-        class="dialog-form"
-        @submit.prevent="saveManualBilling"
-      >
-        <div class="form-grid">
-          <div class="field-block">
-            <label
-              class="field-label"
-              for="manual-billing-client"
-            >Cliente</label>
-            <Select
-              id="manual-billing-client"
-              v-model="manualBilling.clientId"
-              :options="clients"
-              option-label="name"
-              option-value="id"
-              placeholder="Selecione um cliente"
-              filter
-              show-clear
-              :invalid="Boolean(manualBillingFormErrors.clientId)"
-            />
-            <small
-              v-if="manualBillingFormErrors.clientId"
-              class="field-error"
-            >
-              {{ manualBillingFormErrors.clientId }}
-            </small>
-          </div>
-
-          <div class="field-block">
-            <label
-              class="field-label"
-              for="manual-billing-description"
-            >Descricao</label>
-            <Textarea
-              id="manual-billing-description"
-              v-model="manualBilling.description"
-              rows="4"
-              auto-resize
-              :invalid="Boolean(manualBillingFormErrors.description)"
-            />
-            <small
-              v-if="manualBillingFormErrors.description"
-              class="field-error"
-            >
-              {{ manualBillingFormErrors.description }}
-            </small>
-          </div>
-
-          <div class="form-grid form-grid--two">
-            <div class="field-block">
-              <label
-                class="field-label"
-                for="manual-billing-amount"
-              >Valor cobrado</label>
-              <InputNumber
-                id="manual-billing-amount"
-                v-model="manualBilling.amount"
-                mode="currency"
-                currency="BRL"
-                currency-display="symbol"
-                locale="pt-BR"
-                :min="0"
-                :min-fraction-digits="2"
-                :max-fraction-digits="2"
-                fluid
-                :invalid="Boolean(manualBillingFormErrors.amount)"
-                @keydown="handleCurrencyDecimalKey"
-              />
-              <small
-                v-if="manualBillingFormErrors.amount"
-                class="field-error"
-              >
-                {{ manualBillingFormErrors.amount }}
-              </small>
-            </div>
-
-            <div class="field-block">
-              <label
-                class="field-label"
-                for="manual-billing-date"
-              >Data da ocorrencia</label>
-              <InputText
-                id="manual-billing-date"
-                v-model="manualBilling.createdAt"
-                type="date"
-                :invalid="Boolean(manualBillingFormErrors.createdAt)"
-              />
-              <small
-                v-if="manualBillingFormErrors.createdAt"
-                class="field-error"
-              >
-                {{ manualBillingFormErrors.createdAt }}
-              </small>
-            </div>
-          </div>
-        </div>
-
-        <div class="dialog-actions">
-          <Button
-            label="Cancelar"
-            severity="secondary"
-            variant="text"
-            type="button"
-            @click="closeManualBillingDialog"
-          />
-          <Button
-            label="Salvar"
-            type="submit"
-            :loading="savingManualBilling"
-          />
-        </div>
-      </form>
-    </Dialog>
+      :clients="clients"
+      @saved="fetchBillings"
+    />
   </section>
 </template>
 
@@ -1084,27 +778,21 @@ import {
   getBillingStatusMeta,
   getPaymentMethodSeverity,
   getPaymentMethodText,
+  paymentMethodOptions,
+  receivedPaymentMethodOptions,
 } from '../utils/billingDisplay';
+import { handleCurrencyDecimalKey } from '../utils/currencyInput';
+import { getTodayString } from '../utils/formatDate';
+import BillingDeleteDialog from './billings/BillingDeleteDialog.vue';
 import BillingDetailsDialog from './billings/BillingDetailsDialog.vue';
 import BillingItemsDialog from './billings/BillingItemsDialog.vue';
+import BillingPayDialog from './billings/BillingPayDialog.vue';
 import BillingReceiptDialog from './billings/BillingReceiptDialog.vue';
+import ManualChargeDialog from './billings/ManualChargeDialog.vue';
 
 defineOptions({
   name: 'BillingsPage',
 });
-
-const paymentMethodFilterOptions = [
-  { label: 'PIX', value: 'PIX' },
-  { label: 'Cartao de credito', value: 'CREDIT_CARD' },
-  { label: 'Cartao de debito', value: 'DEBIT_CARD' },
-  { label: 'Boleto', value: 'BOLETO' },
-  { label: 'Dinheiro', value: 'CASH' },
-  { label: 'A receber', value: 'TO_RECEIVE' },
-];
-
-const paymentMethodDialogOptions = paymentMethodFilterOptions.filter(
-  (option) => option.value !== 'TO_RECEIVE',
-);
 
 const billingStatusOptions = [
   { label: 'Em aberto', value: 'open' },
@@ -1318,15 +1006,10 @@ watch(managementAction, async (action) => {
   finally { loadingProducts.value = false; }
 });
 
-const savingPay = ref(false);
-const deletingBilling = ref(false);
-const savingManualBilling = ref(false);
 
 const clients = ref([]);
 
-const currentBilling = ref({});
-const viewedBilling = ref({});
-const billingToDelete = ref({});
+const selectedBilling = ref({});
 
 const showDetailsDialog = ref(false);
 const showPayDialog = ref(false);
@@ -1334,13 +1017,6 @@ const showItemsDialog = ref(false);
 const showReceiptDialog = ref(false);
 const showDeleteDialog = ref(false);
 const showManualBillingDialog = ref(false);
-
-const deleteErrorMessages = ref([]);
-const payErrorMessages = ref([]);
-const manualBillingErrors = ref([]);
-
-const deleteObservation = ref('');
-const deleteFormError = ref('');
 
 const filters = reactive({
   clientId: null,
@@ -1370,38 +1046,6 @@ const {
   getFilters: () => ({ ...filters }),
 });
 
-const payForm = reactive({
-  paymentMethod: null,
-  amount: null,
-});
-
-const payFormErrors = reactive({
-  paymentMethod: '',
-  amount: '',
-});
-
-const manualBilling = reactive({
-  clientId: null,
-  description: '',
-  amount: null,
-  createdAt: getTodayString(),
-});
-
-const manualBillingFormErrors = reactive({
-  clientId: '',
-  description: '',
-  amount: '',
-  createdAt: '',
-});
-
-function getTodayString() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 const normalizeMessages = (errorData, fallbackMessage = 'Ocorreu um erro.') => {
   if (!errorData) {
     return [fallbackMessage];
@@ -1416,25 +1060,6 @@ const normalizeMessages = (errorData, fallbackMessage = 'Ocorreu um erro.') => {
   }
 
   return [fallbackMessage];
-};
-
-const replaceInputSelection = (input, value) => {
-  const start = input.selectionStart ?? input.value.length;
-  const end = input.selectionEnd ?? start;
-  input.setRangeText(value, start, end, 'end');
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-};
-
-const handleCurrencyDecimalKey = (event) => {
-  if (
-    !['.', 'Decimal'].includes(event.key) ||
-    !(event.target instanceof HTMLInputElement)
-  ) {
-    return;
-  }
-
-  event.preventDefault();
-  replaceInputSelection(event.target, ',');
 };
 
 const getInitials = (value) => (
@@ -1466,228 +1091,29 @@ const fetchClients = async () => {
   }
 };
 
-const resetPayFormErrors = () => {
-  payFormErrors.paymentMethod = '';
-  payFormErrors.amount = '';
+const openPayDialog = (billing) => {
+  selectedBilling.value = billing;
+  showPayDialog.value = true;
 };
 
-const validatePayForm = () => {
-  resetPayFormErrors();
-
-  if (!payForm.paymentMethod) {
-    payFormErrors.paymentMethod = 'Metodo de pagamento e obrigatorio.';
-  }
-
-  if (!payForm.amount || Number(payForm.amount) <= 0) {
-    payFormErrors.amount = 'Informe um valor maior que zero.';
-  }
-
-  return !payFormErrors.paymentMethod && !payFormErrors.amount;
+const openDeleteDialog = (billing) => {
+  selectedBilling.value = billing;
+  showDeleteDialog.value = true;
 };
 
 const openDetailsDialog = (billing) => {
-  viewedBilling.value = billing;
+  selectedBilling.value = billing;
   showDetailsDialog.value = true;
 };
 
 const openItemsDialog = (billing) => {
-  viewedBilling.value = billing;
+  selectedBilling.value = billing;
   showItemsDialog.value = true;
 };
 
 const openReceiptDialog = (billing) => {
-  viewedBilling.value = billing;
+  selectedBilling.value = billing;
   showReceiptDialog.value = true;
-};
-
-const openPayDialog = (billing) => {
-  currentBilling.value = { ...billing };
-  payForm.paymentMethod = null;
-  payForm.amount = Number(billing.amount || 0);
-  payErrorMessages.value = [];
-  resetPayFormErrors();
-  showPayDialog.value = true;
-};
-
-const closePayDialog = () => {
-  showPayDialog.value = false;
-  payErrorMessages.value = [];
-  currentBilling.value = {};
-  payForm.paymentMethod = null;
-  payForm.amount = null;
-  resetPayFormErrors();
-};
-
-const confirmPayBilling = async () => {
-  payErrorMessages.value = [];
-
-  if (!validatePayForm()) {
-    payErrorMessages.value.push('Por favor, corrija os erros do formulario.');
-    return;
-  }
-
-  savingPay.value = true;
-
-  try {
-    const response = await apiService.patch(`/billings/${currentBilling.value.id}/pay`, {
-      amount: Number(payForm.amount),
-      paymentMethod: payForm.paymentMethod,
-    });
-    const responseData = await response.json();
-
-    if (!response.ok) {
-      payErrorMessages.value = normalizeMessages(responseData, 'Erro ao processar pagamento.');
-      throw new Error(payErrorMessages.value[0]);
-    }
-
-    closePayDialog();
-    await fetchBillings();
-  } catch (error) {
-    console.error('Pay Billing Error:', error);
-    if (!payErrorMessages.value.length) {
-      payErrorMessages.value = ['Ocorreu um erro inesperado ao processar o pagamento.'];
-    }
-  } finally {
-    savingPay.value = false;
-  }
-};
-
-const openDeleteDialog = (billing) => {
-  billingToDelete.value = { ...billing };
-  deleteObservation.value = '';
-  deleteFormError.value = '';
-  deleteErrorMessages.value = [];
-  showDeleteDialog.value = true;
-};
-
-const closeDeleteDialog = () => {
-  showDeleteDialog.value = false;
-  billingToDelete.value = {};
-  deleteObservation.value = '';
-  deleteFormError.value = '';
-  deleteErrorMessages.value = [];
-};
-
-const confirmDeleteBilling = async () => {
-  deleteErrorMessages.value = [];
-  deleteFormError.value = '';
-
-  if (!deleteObservation.value.trim()) {
-    deleteFormError.value = 'Observacao e obrigatoria.';
-    return;
-  }
-
-  deletingBilling.value = true;
-
-  try {
-    const response = await apiService.delete(`/billings/${billingToDelete.value.id}`, {
-      obs: deleteObservation.value.trim(),
-    });
-
-    let responseData = null;
-    if (response.headers.get('content-type')?.includes('application/json')) {
-      responseData = await response.json();
-    }
-
-    if (!response.ok) {
-      deleteErrorMessages.value = normalizeMessages(responseData, 'Erro ao excluir fatura.');
-      throw new Error(deleteErrorMessages.value[0]);
-    }
-
-    closeDeleteDialog();
-
-    await reloadAfterRemoval();
-  } catch (error) {
-    console.error('Delete Billing Error:', error);
-    if (!deleteErrorMessages.value.length) {
-      deleteErrorMessages.value = ['Ocorreu um erro inesperado ao excluir a fatura.'];
-    }
-  } finally {
-    deletingBilling.value = false;
-  }
-};
-
-const resetManualBillingFormErrors = () => {
-  manualBillingFormErrors.clientId = '';
-  manualBillingFormErrors.description = '';
-  manualBillingFormErrors.amount = '';
-  manualBillingFormErrors.createdAt = '';
-};
-
-const validateManualBillingForm = () => {
-  resetManualBillingFormErrors();
-
-  if (!manualBilling.clientId) {
-    manualBillingFormErrors.clientId = 'Cliente e obrigatorio.';
-  }
-
-  if (!String(manualBilling.description || '').trim()) {
-    manualBillingFormErrors.description = 'Descricao e obrigatoria.';
-  }
-
-  if (!manualBilling.amount || Number(manualBilling.amount) <= 0) {
-    manualBillingFormErrors.amount = 'Informe um valor maior que zero.';
-  }
-
-  if (!manualBilling.createdAt) {
-    manualBillingFormErrors.createdAt = 'Data da ocorrencia e obrigatoria.';
-  }
-
-  return !manualBillingFormErrors.clientId
-    && !manualBillingFormErrors.description
-    && !manualBillingFormErrors.amount
-    && !manualBillingFormErrors.createdAt;
-};
-
-const openManualBillingDialog = () => {
-  manualBilling.clientId = null;
-  manualBilling.description = '';
-  manualBilling.amount = null;
-  manualBilling.createdAt = getTodayString();
-  manualBillingErrors.value = [];
-  resetManualBillingFormErrors();
-  showManualBillingDialog.value = true;
-};
-
-const closeManualBillingDialog = () => {
-  showManualBillingDialog.value = false;
-  manualBillingErrors.value = [];
-  resetManualBillingFormErrors();
-};
-
-const saveManualBilling = async () => {
-  manualBillingErrors.value = [];
-
-  if (!validateManualBillingForm()) {
-    manualBillingErrors.value.push('Por favor, corrija os erros do formulario.');
-    return;
-  }
-
-  savingManualBilling.value = true;
-
-  try {
-    const response = await apiService.post(`/clients/${manualBilling.clientId}/register-charge`, {
-      description: String(manualBilling.description).trim(),
-      amount: Number(manualBilling.amount),
-      createdAt: new Date(`${manualBilling.createdAt}T12:00:00Z`).toISOString(),
-    });
-    const data = await response.json();
-
-    if (!response.ok) {
-      manualBillingErrors.value = normalizeMessages(data, 'Erro ao registrar cobranca manual.');
-      throw new Error(manualBillingErrors.value[0]);
-    }
-
-    closeManualBillingDialog();
-    await fetchBillings();
-  } catch (error) {
-    console.error('Manual Billing Error:', error);
-    if (!manualBillingErrors.value.length) {
-      manualBillingErrors.value = ['Ocorreu um erro inesperado ao registrar a cobranca manual.'];
-    }
-  } finally {
-    savingManualBilling.value = false;
-  }
 };
 
 onMounted(() => {
@@ -1755,8 +1181,7 @@ onMounted(() => {
   color: var(--app-text-muted);
 }
 
-.page-message,
-.dialog-message {
+.page-message {
   margin: 0;
 }
 
@@ -1811,11 +1236,6 @@ onMounted(() => {
   font-weight: 600;
 }
 
-.field-error {
-  color: #dc2626;
-  font-size: 0.82rem;
-}
-
 .billings-table {
   overflow: hidden;
   border: 1px solid var(--app-border);
@@ -1861,48 +1281,10 @@ onMounted(() => {
   color: var(--app-text-muted);
 }
 
-.dialog-form,
-.details-grid {
-  display: grid;
-  gap: 18px;
-}
-
-.details-grid--compact {
-  gap: 12px;
-}
-
-.details-item {
-  display: grid;
-  gap: 6px;
-}
-
-.details-item__label {
-  color: var(--app-text-muted);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.form-grid {
-  display: grid;
-  gap: 16px;
-}
-
-.form-grid--two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-}
-
-.delete-text {
-  margin: 0;
-  color: var(--app-text);
-  line-height: 1.6;
 }
 
 @media (max-width: 959px) {
@@ -1912,8 +1294,7 @@ onMounted(() => {
     align-items: stretch;
   }
 
-  .filters-grid,
-  .form-grid--two {
+  .filters-grid {
     grid-template-columns: 1fr;
   }
 }
