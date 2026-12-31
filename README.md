@@ -51,7 +51,7 @@ Este é um sistema web desenvolvido em **Vue.js** para gerenciamento de produtos
 
   - Vue.js
   - Vue Router
-  - Bootstrap ou outro framework CSS
+  - PrimeVue e PrimeIcons
   - Fetch API para requisições HTTP
 - **Backend:**
 
