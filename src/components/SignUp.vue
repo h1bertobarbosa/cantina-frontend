@@ -267,6 +267,7 @@ import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Password from 'primevue/password';
 import { apiService } from '../services/apiService';
+import { setAccessToken } from '../services/session';
 import { normalizeMessages } from '../utils/normalizeMessages';
 
 export default {
@@ -385,7 +386,7 @@ export default {
         }
 
         const data = await response.json();
-        localStorage.setItem('accessToken', data.accessToken);
+        setAccessToken(data.accessToken);
         this.showToast('Login automático realizado com sucesso.', 'success');
 
         setTimeout(() => {

@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { authHeader } from "../../src/helper/authHeader";
+import { setAccessToken } from "../../src/services/session";
 
 describe("authHeader", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => setAccessToken(null));
 
   it("envia o token quando ha sessao", () => {
-    localStorage.setItem("accessToken", "abc");
+    setAccessToken("abc");
     expect(authHeader()).toEqual({
       "Content-Type": "application/json",
       Authorization: "Bearer abc",

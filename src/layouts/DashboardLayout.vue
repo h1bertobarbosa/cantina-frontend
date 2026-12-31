@@ -146,15 +146,17 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { jwtDecode } from 'jwt-decode';
 import Avatar from 'primevue/avatar';
 import Button from 'primevue/button';
 import Drawer from 'primevue/drawer';
 import Toolbar from 'primevue/toolbar';
+import { useToast } from 'primevue/usetoast';
+import { closeSession, getSessionUser } from '../services/session';
 import { canViewAudit } from '../utils/userRoles';
 
 const route = useRoute();
 const router = useRouter();
+const toast = useToast();
 
 const mobileDrawerVisible = ref(false);
 const appVersion = process.env.VUE_APP_VERSION;
@@ -170,25 +172,7 @@ const baseNavigationItems = [
   { label: 'Ajuda', to: '/docs', icon: 'pi-book' },
 ];
 
-const getDecodedUser = () => {
-  const accessToken = localStorage.getItem('accessToken');
-
-  if (!accessToken) {
-    router.push('/signin');
-    return null;
-  }
-
-  try {
-    return jwtDecode(accessToken);
-  } catch (error) {
-    console.error('Erro ao decodificar o token JWT:', error);
-    localStorage.removeItem('accessToken');
-    router.push('/signin');
-    return null;
-  }
-};
-
-const currentUser = computed(() => getDecodedUser());
+const currentUser = computed(() => getSessionUser());
 const navigationItems = computed(() => (
   canViewAudit(currentUser.value)
     ? [
@@ -287,9 +271,20 @@ const navigateTo = (targetPath) => {
   router.push(targetPath);
 };
 
-const logout = () => {
-  localStorage.removeItem('accessToken');
-  router.push('/signin');
+const logout = async () => {
+  try {
+    await closeSession();
+    router.push('/signin');
+  } catch (error) {
+    // Sem resposta do servidor o cookie continua valendo: não finja que saiu
+    console.error('Logout Error:', error);
+    toast.add({
+      severity: 'error',
+      summary: 'Não foi possível sair',
+      detail: 'Verifique sua conexão e tente novamente.',
+      life: 5000,
+    });
+  }
 };
 </script>
 

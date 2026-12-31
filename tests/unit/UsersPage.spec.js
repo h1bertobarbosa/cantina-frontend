@@ -3,6 +3,7 @@ import PrimeVue from 'primevue/config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import UsersPage from '../../src/components/UsersPage.vue';
 import { apiService } from '../../src/services/apiService';
+import { setAccessToken } from '../../src/services/session';
 
 vi.mock('../../src/services/apiService', () => ({ apiService: { get: vi.fn() } }));
 
@@ -20,7 +21,7 @@ describe('UsersPage', () => {
   // Quem entra é o usuário da lista com o mesmo papel
   const openAs = async (role) => {
     const payload = btoa(JSON.stringify({ sub: role, role }));
-    localStorage.setItem('accessToken', `x.${payload}.x`);
+    setAccessToken(`x.${payload}.x`);
     wrapper = mount(UsersPage, { global: { plugins: [PrimeVue] } });
     await flushPromises();
   };
@@ -41,7 +42,7 @@ describe('UsersPage', () => {
 
   afterEach(() => {
     wrapper.unmount();
-    localStorage.clear();
+    setAccessToken(null);
   });
 
   const all = ['Detalhes', 'Editar', 'Trocar senha', 'Excluir'];
