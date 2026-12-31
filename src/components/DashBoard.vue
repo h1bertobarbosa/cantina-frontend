@@ -9,7 +9,7 @@
           Resumo financeiro e operacional
         </h1>
         <p class="page-subtitle">
-          Filtre o periodo e acompanhe os totais principais da operacao sem perder os cards atuais.
+          Filtre o período e acompanhe os totais principais da operação sem perder os cards atuais.
         </p>
       </div>
 
@@ -41,7 +41,7 @@
         <div class="filters-card__header">
           <div>
             <h2 class="filters-card__title">
-              Filtro por periodo
+              Filtro por período
             </h2>
             <p class="filters-card__subtitle">
               Atualize os cards com base no intervalo desejado.
@@ -140,14 +140,14 @@ const loading = ref(false);
 
 const metrics = computed(() => [
   {
-    title: 'Total a receber no periodo',
+    title: 'Total a receber no período',
     value: summary.value.totalReceivablePeriod,
     type: 'currency',
     icon: 'pi-wallet',
     accentClass: 'metric-card__icon--warning',
   },
   {
-    title: 'Total recebido no periodo',
+    title: 'Total recebido no período',
     value: summary.value.totalReceivedPeriod,
     type: 'currency',
     icon: 'pi-check-circle',
@@ -161,14 +161,14 @@ const metrics = computed(() => [
     accentClass: 'metric-card__icon--danger',
   },
   {
-    title: 'Faturamento no periodo',
+    title: 'Faturamento no período',
     value: summary.value.grossSalesPeriod,
     type: 'currency',
     icon: 'pi-chart-line',
     accentClass: 'metric-card__icon--primary',
   },
   {
-    title: 'Vendas no periodo',
+    title: 'Vendas no período',
     value: summary.value.salesCountPeriod,
     type: 'count',
     icon: 'pi-shopping-cart',
@@ -232,7 +232,7 @@ async function fetchSummary() {
     const response = await apiService.get(url);
 
     if (!response) {
-      throw new Error('Resumo do dashboard: resposta invalida da API.');
+      throw new Error('Resumo do dashboard: resposta inválida da API.');
     }
 
     const data = await response.json();
@@ -262,7 +262,7 @@ const updateData = async () => {
   loading.value = true;
 
   if (startDate.value && endDate.value && startDate.value > endDate.value) {
-    errorMessages.value.push('A data inicial nao pode ser posterior a data final.');
+    errorMessages.value.push('A data inicial não pode ser posterior à data final.');
     loading.value = false;
     return;
   }

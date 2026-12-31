@@ -12,17 +12,17 @@
             Acesso administrativo
           </p>
           <h1 class="auth-title">
-            Entre e acompanhe a operacao da sua cantina.
+            Entre e acompanhe a operação da sua cantina.
           </h1>
           <p class="auth-description">
-            Consulte vendas, clientes, faturas e cadastros em um painel organizado, com o mesmo padrao visual do sistema.
+            Consulte vendas, clientes, faturas e cadastros em um painel organizado, com o mesmo padrão visual do sistema.
           </p>
         </div>
 
         <div class="auth-feature-list">
           <div class="auth-feature">
             <i class="pi pi-chart-bar" />
-            <span>Visao rapida das rotinas administrativas.</span>
+            <span>Visão rápida das rotinas administrativas.</span>
           </div>
           <div class="auth-feature">
             <i class="pi pi-shield" />
@@ -63,7 +63,7 @@
             severity="warn"
             class="form-message"
           >
-            Sua sessao expirou. Entre novamente.
+            Sua sessão expirou. Entre novamente.
           </Message>
 
           <Message
@@ -180,13 +180,13 @@ export default {
       };
 
       if (!this.email) {
-        errors.email = 'E-mail e obrigatorio.';
+        errors.email = 'E-mail é obrigatório.';
       } else if (!/.+@.+\..+/.test(this.email)) {
-        errors.email = 'E-mail deve ser valido.';
+        errors.email = 'E-mail deve ser válido.';
       }
 
       if (!this.password) {
-        errors.password = 'Senha e obrigatoria.';
+        errors.password = 'Senha é obrigatória.';
       }
 
       this.fieldErrors = errors;
@@ -221,7 +221,7 @@ export default {
         this.$router?.push('/dashboard');
       } catch (error) {
         console.error('Login API Error:', error);
-        this.errorMessages = ['Ocorreu um erro de comunicacao. Tente novamente.'];
+        this.errorMessages = ['Ocorreu um erro de comunicação. Tente novamente.'];
       } finally {
         this.isSubmitting = false;
       }

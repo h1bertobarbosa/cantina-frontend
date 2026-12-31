@@ -3,13 +3,13 @@
     <header class="page-header">
       <div>
         <p class="page-eyebrow">
-          Catalogo
+          Catálogo
         </p>
         <h1 class="page-title">
           Gerenciar produtos
         </h1>
         <p class="page-subtitle">
-          Organize o catalogo com busca, ordenacao e manutencao rapida.
+          Organize o catálogo com busca, ordenação e manutenção rápida.
         </p>
       </div>
 
@@ -43,7 +43,7 @@
               Lista principal
             </h2>
             <p class="card-subtitle">
-              Use a busca para localizar produtos e atualizar o catalogo.
+              Use a busca para localizar produtos e atualizar o catálogo.
             </p>
           </div>
 
@@ -70,7 +70,7 @@
           <template #empty>
             <div class="empty-state">
               <i class="pi pi-inbox" />
-              <span>Nenhuma informacao para ser exibida.</span>
+              <span>Nenhuma informação para ser exibida.</span>
             </div>
           </template>
 
@@ -96,7 +96,7 @@
 
           <Column
             field="price"
-            header="Preco"
+            header="Preço"
             sortable
           >
             <template #body="{ data }">
@@ -116,7 +116,7 @@
           </Column>
 
           <Column
-            header="Acoes"
+            header="Ações"
             class="actions-column"
           >
             <template #body="{ data }">
@@ -212,7 +212,7 @@
           <label
             class="field-label"
             for="product-price"
-          >Preco</label>
+          >Preço</label>
           <InputNumber
             id="product-price"
             v-model="currentProduct.price"
@@ -269,7 +269,7 @@
           <strong>{{ currentProduct.name || 'N/A' }}</strong>
         </div>
         <div class="details-item">
-          <span class="details-item__label">Preco</span>
+          <span class="details-item__label">Preço</span>
           <strong>{{ currency(currentProduct.price) }}</strong>
         </div>
         <div class="details-item">
@@ -277,7 +277,7 @@
           <strong>{{ formatDateTimeLabel(currentProduct.createdAt) }}</strong>
         </div>
         <div class="details-item">
-          <span class="details-item__label">Ultima atualizacao</span>
+          <span class="details-item__label">Última atualização</span>
           <strong>{{ formatDateTimeLabel(currentProduct.updatedAt) }}</strong>
         </div>
       </div>
@@ -295,12 +295,12 @@
     <Dialog
       v-model:visible="showDeleteDialog"
       modal
-      header="Confirmar exclusao"
+      header="Confirmar exclusão"
       :style="{ width: '28rem' }"
       :breakpoints="{ '960px': '90vw' }"
     >
       <p class="delete-text">
-        Tem certeza que deseja excluir o produto <strong>{{ currentProduct.name }}</strong>? Esta acao nao pode ser desfeita.
+        Tem certeza que deseja excluir o produto <strong>{{ currentProduct.name }}</strong>? Esta ação não pode ser desfeita.
       </p>
 
       <template #footer>
@@ -365,7 +365,7 @@ const {
 } = usePaginatedList('/products', {
   sortParam: 'orderBy',
   defaultSortField: 'name',
-  errorMessage: 'Nao foi possivel buscar os produtos.',
+  errorMessage: 'Não foi possível buscar os produtos.',
 });
 
 const saving = ref(false);
@@ -403,12 +403,12 @@ const validateForm = () => {
   resetFormErrors();
 
   if (!currentProduct.name) {
-    formErrors.name = 'Nome e obrigatorio.';
+    formErrors.name = 'Nome é obrigatório.';
   }
 
   const priceValue = Number(currentProduct.price);
   if (currentProduct.price === null || currentProduct.price === undefined || currentProduct.price === '') {
-    formErrors.price = 'Preco e obrigatorio.';
+    formErrors.price = 'Preço é obrigatório.';
   } else if (Number.isNaN(priceValue) || priceValue <= 0) {
     formErrors.price = 'O valor deve ser maior que zero.';
   }

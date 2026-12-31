@@ -10,7 +10,7 @@ export function toInputDate(value) {
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
-    throw new RangeError("Data invalida");
+    throw new RangeError("Data inválida");
   }
 
   // vendas antigas gravaram so a data, como meia-noite exata em UTC

@@ -41,14 +41,14 @@
           <label
             class="field-label"
             for="billing-pay-method"
-          >Metodo de pagamento</label>
+          >Método de pagamento</label>
           <Select
             id="billing-pay-method"
             v-model="form.paymentMethod"
             :options="receivedPaymentMethodOptions"
             option-label="label"
             option-value="value"
-            placeholder="Selecione um metodo"
+            placeholder="Selecione um método"
             :invalid="Boolean(formErrors.paymentMethod)"
           />
           <small
@@ -162,7 +162,7 @@ const validateForm = () => {
   resetFormErrors();
 
   if (!form.paymentMethod) {
-    formErrors.paymentMethod = 'Metodo de pagamento e obrigatorio.';
+    formErrors.paymentMethod = 'Método de pagamento é obrigatório.';
   }
 
   if (!form.amount || Number(form.amount) <= 0) {
@@ -188,7 +188,7 @@ const payBilling = async () => {
   errorMessages.value = [];
 
   if (!validateForm()) {
-    errorMessages.value.push('Por favor, corrija os erros do formulario.');
+    errorMessages.value.push('Por favor, corrija os erros do formulário.');
     return;
   }
 

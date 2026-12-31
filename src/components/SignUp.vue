@@ -15,18 +15,18 @@
             Estruture a sua cantina em poucos passos.
           </h1>
           <p class="auth-description">
-            Cadastre a empresa e o usuario principal no mesmo fluxo, mantendo a mesma organizacao visual das telas administrativas.
+            Cadastre a empresa e o usuário principal no mesmo fluxo, mantendo a mesma organização visual das telas administrativas.
           </p>
         </div>
 
         <div class="auth-feature-list">
           <div class="auth-feature">
             <i class="pi pi-building" />
-            <span>Dados da empresa e do responsavel no mesmo formulario.</span>
+            <span>Dados da empresa e do responsável no mesmo formulário.</span>
           </div>
           <div class="auth-feature">
             <i class="pi pi-bolt" />
-            <span>Login automatico logo apos o cadastro.</span>
+            <span>Login automático logo após o cadastro.</span>
           </div>
           <div class="auth-feature">
             <i class="pi pi-th-large" />
@@ -52,7 +52,7 @@
 
             <Button
               class="auth-link-btn"
-              label="Ja tenho conta"
+              label="Já tenho conta"
               variant="text"
               @click="goToLogin"
             />
@@ -92,7 +92,7 @@
                     Dados da empresa
                   </h3>
                   <p class="section-subtitle">
-                    Informacoes principais do estabelecimento.
+                    Informações principais do estabelecimento.
                   </p>
                 </div>
               </div>
@@ -146,11 +146,11 @@
                 <InputText
                   id="company-document"
                   v-model="companyDocument"
-                  placeholder="Digite apenas numeros"
+                  placeholder="Digite apenas números"
                   :invalid="Boolean(fieldErrors.companyDocument)"
                   @input="formatDocument"
                 />
-                <small class="field-hint">Informe CNPJ ou CPF somente com numeros.</small>
+                <small class="field-hint">Informe CNPJ ou CPF somente com números.</small>
                 <small
                   v-if="fieldErrors.companyDocument"
                   class="field-error"
@@ -164,10 +164,10 @@
               <div class="section-header">
                 <div>
                   <h3 class="section-title">
-                    Usuario principal
+                    Usuário principal
                   </h3>
                   <p class="section-subtitle">
-                    Esse usuario sera usado no primeiro acesso ao painel.
+                    Esse usuário será usado no primeiro acesso ao painel.
                   </p>
                 </div>
               </div>
@@ -227,7 +227,7 @@
                   :feedback="true"
                   :invalid="Boolean(fieldErrors.password)"
                 />
-                <small class="field-hint">Minimo de 8 caracteres.</small>
+                <small class="field-hint">Mínimo de 8 caracteres.</small>
                 <small
                   v-if="fieldErrors.password"
                   class="field-error"
@@ -332,35 +332,35 @@ export default {
       };
 
       if (!this.companyName) {
-        errors.companyName = 'Nome da empresa e obrigatorio.';
+        errors.companyName = 'Nome da empresa é obrigatório.';
       }
 
       if (!this.companyEmail) {
-        errors.companyEmail = 'E-mail da empresa e obrigatorio.';
+        errors.companyEmail = 'E-mail da empresa é obrigatório.';
       } else if (!this.validateEmail(this.companyEmail)) {
-        errors.companyEmail = 'E-mail da empresa invalido.';
+        errors.companyEmail = 'E-mail da empresa inválido.';
       }
 
       if (!this.companyDocument) {
-        errors.companyDocument = 'Documento da empresa e obrigatorio.';
+        errors.companyDocument = 'Documento da empresa é obrigatório.';
       } else if (!/^\d+$/.test(this.companyDocument)) {
-        errors.companyDocument = 'Documento deve conter apenas numeros.';
+        errors.companyDocument = 'Documento deve conter apenas números.';
       }
 
       if (!this.name) {
-        errors.name = 'Nome completo e obrigatorio.';
+        errors.name = 'Nome completo é obrigatório.';
       }
 
       if (!this.email) {
-        errors.email = 'E-mail para login e obrigatorio.';
+        errors.email = 'E-mail para login é obrigatório.';
       } else if (!this.validateEmail(this.email)) {
-        errors.email = 'E-mail para login invalido.';
+        errors.email = 'E-mail para login inválido.';
       }
 
       if (!this.password) {
-        errors.password = 'Senha e obrigatoria.';
+        errors.password = 'Senha é obrigatória.';
       } else if (this.password.length < 8) {
-        errors.password = 'A senha deve ter no minimo 8 caracteres.';
+        errors.password = 'A senha deve ter no mínimo 8 caracteres.';
       }
 
       this.fieldErrors = errors;
@@ -379,14 +379,14 @@ export default {
           const errorData = await response.json();
           this.errorMessages = normalizeMessages(
             errorData,
-            'Erro ao realizar o login automatico.',
+            'Erro ao realizar o login automático.',
           );
           return false;
         }
 
         const data = await response.json();
         localStorage.setItem('accessToken', data.accessToken);
-        this.showToast('Login automatico realizado com sucesso.', 'success');
+        this.showToast('Login automático realizado com sucesso.', 'success');
 
         setTimeout(() => {
           this.$router.push('/dashboard');
@@ -395,7 +395,7 @@ export default {
         return true;
       } catch (error) {
         console.error('Login Error:', error);
-        this.errorMessages = ['Ocorreu um erro inesperado durante o login. Verifique sua conexao.'];
+        this.errorMessages = ['Ocorreu um erro inesperado durante o login. Verifique sua conexão.'];
         return false;
       }
     },
@@ -405,7 +405,7 @@ export default {
       this.successMessage = '';
 
       if (!this.validateForm()) {
-        this.showToast('Por favor, corrija os erros no formulario.', 'warn');
+        this.showToast('Por favor, corrija os erros no formulário.', 'warn');
         return;
       }
 
@@ -431,7 +431,7 @@ export default {
           return;
         }
 
-        this.successMessage = 'Cadastro realizado com sucesso. Tentando login automatico...';
+        this.successMessage = 'Cadastro realizado com sucesso. Tentando login automático...';
 
         const loggedIn = await this.login({
           email: this.email,
@@ -441,13 +441,13 @@ export default {
         if (!loggedIn) {
           this.loading = false;
           this.showToast(
-            'Cadastro realizado, mas o login automatico falhou. Faca login manualmente.',
+            'Cadastro realizado, mas o login automático falhou. Faça login manualmente.',
             'warn',
           );
         }
       } catch (error) {
         console.error('Signup Error:', error);
-        this.errorMessages = ['Ocorreu um erro inesperado durante o cadastro. Verifique sua conexao.'];
+        this.errorMessages = ['Ocorreu um erro inesperado durante o cadastro. Verifique sua conexão.'];
         this.loading = false;
       }
     },
