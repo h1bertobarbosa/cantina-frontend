@@ -7,6 +7,7 @@
 * **Frameworks principais:** Vue 3 (Composition API), Vue Router 5, Vuex 4, PrimeVue 4 (`@primeuix/themes` preset Aura) + PrimeIcons.
 * **Persistência:** nenhuma local — toda a persistência é remota via API REST consumida por `fetch` (`src/services/apiService.js`). Autenticação por JWT em `localStorage` (`accessToken`).
 * **Testes:** Vitest + jsdom, em `tests/unit/` (ver seção 8).
+* **Skills:** guias de boas práticas de Vue em `.agents/skills/` — veja na seção 12 qual ler antes de cada tarefa.
 * **Arquitetura:** monólito frontend simples, "page component" por feature — não segue Clean Architecture/MVC formal. Cada tela em `src/components/*Page.vue` (ou equivalente) contém template, estado, chamadas de API e estilos no mesmo arquivo (Single-File Component). Não há camada de "service"/"repository" por entidade — todas as páginas chamam `apiService` diretamente com endpoints REST hardcoded inline.
 * Regras de negócio (validação de formulário, cálculo de totais, formatação, mapeamento de status/severidade) vivem dentro do `<script setup>` de cada componente de página. Não há camada de domínio separada.
 
@@ -220,3 +221,32 @@ Não há comandos de `typecheck` ou `format` definidos em `package.json` — nã
 * Nomes de parâmetros de query (`sortBy` vs `orderBy`) variam por endpoint — sempre confira o contrato real do backend antes de assumir um nome.
 * Os testes automatizados cobrem só parte dos diálogos de Faturas, nenhuma página, e não há typecheck — qualquer alteração de tela depende de validação manual cuidadosa no navegador.
 * O guard de autenticação do router (`router/index.js`) só verifica a *presença* do token em `localStorage`, não sua validade/expiração — decodificação e tratamento de token expirado/inválido ficam a cargo de cada componente (`DashboardLayout.vue`, `UsersPage.vue` usam `jwt-decode` individualmente).
+
+## 12. Skills do Projeto
+
+Guias de boas práticas instalados em `.agents/skills/`. Antes de começar, leia o `SKILL.md` das skills que se aplicam à tarefa e, dentro delas, só as referências do assunto em questão. Uma tarefa pode pedir mais de uma: uma tela nova com rota e testes usa as três.
+
+| Skill | Use quando | Não precisa quando |
+| --- | --- | --- |
+| [`vue-best-practices`](.agents/skills/vue-best-practices/SKILL.md) | Criar, alterar ou revisar arquivos `.vue` e composables: reatividade, divisão de componentes, props e eventos, `v-model`, desempenho. | A mudança é só de texto, CSS ou função pura em `src/utils/`. |
+| [`vue-router-best-practices`](.agents/skills/vue-router-best-practices/SKILL.md) | Mexer em `src/router/index.js`, em guards, em redirecionamentos ou em telas que leem parâmetros da rota. | A mudança só chama `router.push` para uma rota que já existe. |
+| [`vue-testing-best-practices`](.agents/skills/vue-testing-best-practices/SKILL.md) | Criar ou corrigir testes em `tests/unit/`: componentes, composables, diálogos com teleport, chamadas assíncronas, testes intermitentes. | O teste é de uma função pura; siga os que já existem. |
+
+### Quando a skill e o projeto divergem
+
+As regras deste arquivo e de `LAYOUT_RULES.md` têm prioridade. Diferenças conhecidas:
+
+| A skill recomenda | Neste projeto |
+| --- | --- |
+| TypeScript (`<script setup lang="ts">`) | JavaScript, sem TypeScript. |
+| Ordem `<script>` → `<template>` → `<style>` | `<template>` → `<script setup>` → `<style scoped>` (seção 4). |
+| Pinia e `@pinia/testing` | Vuex, só para o loading global. |
+| Playwright para testes de ponta a ponta | Não instalado; as telas são validadas no navegador contra um backend real (seção 8). |
+| `happy-dom` ou `@testing-library/vue` | `jsdom` e `@vue/test-utils`. |
+
+Não instale bibliotecas nem mude essas convenções só porque uma skill recomenda.
+
+### Manutenção
+
+* `.claude/skills/` contém apenas links para `.agents/skills/`, e `skills-lock.json` registra a origem e a versão de cada skill. Não edite os arquivos das skills: regras próprias do projeto ficam neste arquivo.
+* Ao instalar ou remover uma skill, atualize a tabela acima e faça o commit dos três juntos: `.agents/skills/`, `.claude/skills/` e `skills-lock.json`.
