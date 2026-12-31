@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatDateHour, toInputDate } from "../../src/utils/formatDate";
+import {
+  formatDate,
+  formatDateHour,
+  startOfLocalDay,
+  toInputDate,
+} from "../../src/utils/formatDate";
 
 describe("formatDate", () => {
   it("formata como dd/mm/yyyy", () => {
@@ -26,6 +31,23 @@ describe("formatDate", () => {
 describe("toInputDate", () => {
   it("usa o dia local no formato do input", () => {
     expect(toInputDate("2026-03-06T02:30:00.000Z")).toBe("2026-03-05");
+  });
+});
+
+describe("startOfLocalDay", () => {
+  it("devolve a meia-noite local em UTC", () => {
+    expect(startOfLocalDay("2026-03-06")).toBe("2026-03-06T03:00:00.000Z");
+  });
+
+  it("separa os lancamentos pelo mesmo dia que formatDate mostra", () => {
+    const start = new Date(startOfLocalDay("2026-03-06"));
+    const lateOnDay5 = "2026-03-06T02:30:00.000Z";
+    const noonOnDay6 = "2026-03-06T12:00:00.000Z";
+
+    expect(formatDate(lateOnDay5)).toBe("05/03/2026");
+    expect(new Date(lateOnDay5) >= start).toBe(false);
+    expect(formatDate(noonOnDay6)).toBe("06/03/2026");
+    expect(new Date(noonOnDay6) >= start).toBe(true);
   });
 });
 

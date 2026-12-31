@@ -24,6 +24,11 @@ export function toInputDate(value) {
   return `${year}-${month}-${day}`;
 }
 
+// Inicio do dia local de um yyyy-mm-dd, para filtrar pelo mesmo dia que a tela mostra
+export function startOfLocalDay(inputDate) {
+  return new Date(`${inputDate}T00:00:00`).toISOString();
+}
+
 export function formatDate(date) {
   const [year, month, day] = toInputDate(date).split("-");
   return `${day}/${month}/${year}`;

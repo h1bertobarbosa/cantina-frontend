@@ -561,7 +561,7 @@ import Paginator from 'primevue/paginator';
 import Select from 'primevue/select';
 import Tag from 'primevue/tag';
 import { apiService } from '../services/apiService';
-import { formatDate } from '../utils/formatDate';
+import { formatDate, startOfLocalDay } from '../utils/formatDate';
 
 const loading = ref(false);
 const saving = ref(false);
@@ -731,7 +731,7 @@ const buildSalesQuery = () => {
   }
 
   if (filters.purchasedAt) {
-    params.append('purchasedAt', filters.purchasedAt);
+    params.append('purchasedAt', startOfLocalDay(filters.purchasedAt));
   }
 
   return params.toString();
