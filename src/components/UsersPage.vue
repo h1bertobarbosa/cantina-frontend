@@ -108,6 +108,15 @@
             </template>
           </Column>
 
+          <Column header="Status">
+            <template #body="{ data }">
+              <Tag
+                :value="statusLabel(data)"
+                :severity="data.active ? 'success' : 'danger'"
+              />
+            </template>
+          </Column>
+
           <Column
             field="created_at"
             header="Criado em"
@@ -150,6 +159,16 @@
                   severity="help"
                   aria-label="Trocar senha"
                   @click="openPasswordDialog(data)"
+                />
+                <Button
+                  v-if="canChange(data)"
+                  :icon="data.active ? 'pi pi-ban' : 'pi pi-check-circle'"
+                  text
+                  rounded
+                  :severity="data.active ? 'warning' : 'success'"
+                  :aria-label="data.active ? 'Desativar' : 'Ativar'"
+                  :disabled="isCurrentUser(data.id)"
+                  @click="openStatusDialog(data)"
                 />
                 <Button
                   v-if="canChange(data)"
@@ -329,6 +348,10 @@
           <strong>{{ roleLabels[currentUserDetails.role] || 'N/A' }}</strong>
         </div>
         <div class="details-item">
+          <span class="details-item__label">Status</span>
+          <strong>{{ statusLabel(currentUserDetails) }}</strong>
+        </div>
+        <div class="details-item">
           <span class="details-item__label">Criado em</span>
           <strong>{{ formatDateTimeLabel(currentUserDetails.createdAt) }}</strong>
         </div>
@@ -448,6 +471,54 @@
     </Dialog>
 
     <Dialog
+      v-model:visible="showStatusDialog"
+      modal
+      :header="statusTarget.active ? 'Desativar usuário' : 'Ativar usuário'"
+      :style="{ width: '30rem' }"
+      :breakpoints="{ '960px': '92vw' }"
+    >
+      <Message
+        v-if="statusErrorMessages.length"
+        severity="error"
+        class="dialog-message"
+      >
+        <ul class="message-list">
+          <li
+            v-for="(error, index) in statusErrorMessages"
+            :key="`status-dialog-error-${index}`"
+          >
+            {{ error }}
+          </li>
+        </ul>
+      </Message>
+
+      <p class="delete-text">
+        <template v-if="statusTarget.active">
+          <strong>{{ statusTarget.name }}</strong> perderá o acesso ao sistema até uma nova ativação.
+          As vendas e os demais registros são mantidos.
+        </template>
+        <template v-else>
+          <strong>{{ statusTarget.name }}</strong> poderá entrar no sistema com a mesma senha.
+        </template>
+      </p>
+
+      <template #footer>
+        <Button
+          label="Cancelar"
+          severity="secondary"
+          variant="text"
+          @click="showStatusDialog = false"
+        />
+        <Button
+          :label="statusTarget.active ? 'Desativar' : 'Ativar'"
+          :severity="statusTarget.active ? 'danger' : 'success'"
+          :loading="savingStatus"
+          @click="saveStatus"
+        />
+      </template>
+    </Dialog>
+
+    <Dialog
       v-model:visible="showDeleteConfirmDialog"
       modal
       header="Confirmar exclusão"
@@ -523,11 +594,13 @@ const {
 
 const saving = ref(false);
 const savingPassword = ref(false);
+const savingStatus = ref(false);
 const deleting = ref(false);
 
 const showUserDialog = ref(false);
 const showDetailsDialog = ref(false);
 const showPasswordDialog = ref(false);
+const showStatusDialog = ref(false);
 const showDeleteConfirmDialog = ref(false);
 
 const isEditing = ref(false);
@@ -540,10 +613,12 @@ const currentUser = reactive({
 });
 const currentUserDetails = ref({});
 const passwordTarget = ref({});
+const statusTarget = ref({});
 const userToDeleteId = ref(null);
 
 const dialogErrorMessages = ref([]);
 const passwordErrorMessages = ref([]);
+const statusErrorMessages = ref([]);
 
 const currentUserId = computed(() => getSessionUser()?.sub);
 const canManage = computed(() => canManageUsers(getSessionUser()));
@@ -569,6 +644,8 @@ const isCurrentUser = (userId) => userId && userId === currentUserId.value;
 // Só o próprio auditor altera o acesso dele
 const canChange = (user) => canManage.value
   && (user.role !== 'auditor' || isCurrentUser(user.id));
+
+const statusLabel = (user) => (user.active ? 'Ativo' : 'Inativo');
 
 const resetCurrentUser = () => {
   currentUser.id = null;
@@ -782,6 +859,38 @@ const savePassword = async () => {
     }
   } finally {
     savingPassword.value = false;
+  }
+};
+
+const openStatusDialog = (user) => {
+  statusTarget.value = { ...user };
+  statusErrorMessages.value = [];
+  showStatusDialog.value = true;
+};
+
+const saveStatus = async () => {
+  savingStatus.value = true;
+  statusErrorMessages.value = [];
+
+  try {
+    const { id, active } = statusTarget.value;
+    const response = await apiService.patch(`/users/${id}/status`, { active: !active });
+    const responseData = await response.json();
+
+    if (!response.ok) {
+      statusErrorMessages.value = normalizeMessages(responseData, 'Erro ao alterar o status do usuário.');
+      throw new Error(statusErrorMessages.value[0]);
+    }
+
+    showStatusDialog.value = false;
+    await fetchUsers();
+  } catch (error) {
+    console.error('Change Status Error:', error);
+    if (!statusErrorMessages.value.length) {
+      statusErrorMessages.value = ['Ocorreu um erro inesperado ao alterar o status do usuário.'];
+    }
+  } finally {
+    savingStatus.value = false;
   }
 };
 
