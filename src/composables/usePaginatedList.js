@@ -60,6 +60,13 @@ export function usePaginatedList(endpoint, options) {
     return params.toString();
   };
 
+  // linhas antigas nao podem parecer resultado dos filtros atuais
+  const failWith = (messages) => {
+    items.value = [];
+    total.value = 0;
+    errorMessages.value = messages;
+  };
+
   // so a resposta da ultima requisicao pode atualizar a lista
   let latestRequest = 0;
   const load = async () => {
@@ -68,9 +75,7 @@ export function usePaginatedList(endpoint, options) {
     const invalidFilters = validateFilters?.();
     if (invalidFilters) {
       loading.value = false;
-      items.value = [];
-      total.value = 0;
-      errorMessages.value = [invalidFilters];
+      failWith([invalidFilters]);
       return;
     }
 
@@ -87,7 +92,7 @@ export function usePaginatedList(endpoint, options) {
 
       if (!response.ok) {
         console.error(`Erro ao listar ${endpoint}:`, data);
-        errorMessages.value = normalizeMessages(data, `Erro ${response.status}: ${errorMessage}`);
+        failWith(normalizeMessages(data, `Erro ${response.status}: ${errorMessage}`));
         return;
       }
 
@@ -102,7 +107,7 @@ export function usePaginatedList(endpoint, options) {
 
       console.error(`Erro ao listar ${endpoint}:`, error);
       // falha de rede ou resposta invalida: a mensagem original e tecnica e em ingles
-      errorMessages.value = [errorMessage];
+      failWith([errorMessage]);
     } finally {
       if (request === latestRequest) {
         loading.value = false;

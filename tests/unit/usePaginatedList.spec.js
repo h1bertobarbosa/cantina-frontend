@@ -161,6 +161,21 @@ describe("usePaginatedList", () => {
     expect(list.loading.value).toBe(false);
   });
 
+  it.each([
+    ["erro da API", () => Promise.resolve(reply({ message: "Negado" }, 403))],
+    ["falta de conexao", () => Promise.reject(new TypeError("Failed to fetch"))],
+  ])("esvazia a lista em caso de %s", async (_, response) => {
+    const list = setup();
+    await list.load();
+    expect(names(list)).toEqual(["a"]);
+
+    apiService.get.mockImplementationOnce(response);
+    await list.load();
+
+    expect(names(list)).toEqual([]);
+    expect(list.total.value).toBe(0);
+  });
+
   it("volta uma pagina ao remover o unico item dela", async () => {
     apiService.get.mockResolvedValue(pageOf(["a"], { page: 3, total: 21 }));
     const list = setup();
