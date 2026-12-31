@@ -40,6 +40,7 @@ const ledgerOf = (openAmount, billing = {}) => ({
 describe("BillingManagementDialog", () => {
   let wrapper;
   let ledgerReplies;
+  let productReplies;
 
   const open = async () => {
     wrapper = await openDialog(BillingManagementDialog, {
@@ -61,12 +62,14 @@ describe("BillingManagementDialog", () => {
   beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     ledgerReplies = [reply(ledgerOf(10))];
+    productReplies = [];
     apiService.post.mockReset().mockResolvedValue(reply({ id: "i2" }));
     apiService.get.mockReset().mockImplementation(async (url) => {
       if (url === "/billings/f1/ledger") return ledgerReplies.shift();
       if (url === "/clients/c1/dependencies") {
         return reply({ client: { id: "c1", name: "Ana" }, dependents: [] });
       }
+      if (url.startsWith("/products?")) return productReplies.shift();
       throw new Error(`Chamada inesperada: ${url}`);
     });
   });
@@ -201,6 +204,28 @@ describe("BillingManagementDialog", () => {
       ["/billings/f1/items/i1/reversal", { reason: "Valor errado" }],
     ]);
     expect(wrapper.emitted("changed")).toHaveLength(1);
+  });
+
+  it("busca os produtos na aba Venda, tenta de novo após erro e não repete", async () => {
+    const productCalls = () =>
+      apiService.get.mock.calls.filter(([url]) => url.startsWith("/products?"));
+    productReplies = [
+      reply({ message: "Fora do ar." }, 500),
+      reply({ data: [{ id: "p1", name: "Suco", price: "5.50" }] }),
+    ];
+    await open();
+    expect(productCalls()).toHaveLength(0);
+
+    await click("Venda");
+    expect(wrapper.text()).toContain("Fora do ar.");
+
+    await click("Crédito");
+    await click("Venda");
+    expect(wrapper.text()).not.toContain("Fora do ar.");
+
+    await click("Crédito");
+    await click("Venda");
+    expect(productCalls()).toHaveLength(2);
   });
 
   it("não permite lançar em fatura paga", async () => {
