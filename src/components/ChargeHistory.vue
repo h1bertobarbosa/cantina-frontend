@@ -161,9 +161,9 @@
         </DataTable>
 
         <Paginator
-          v-if="pagination.total > 0"
-          :rows="pagination.perPage"
-          :total-records="pagination.total"
+          v-if="total > 0"
+          :rows="perPage"
+          :total-records="total"
           :first="firstRecordIndex"
           :rows-per-page-options="[10, 20, 50]"
           template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
@@ -175,7 +175,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import Avatar from 'primevue/avatar';
 import Card from 'primevue/card';
 import Column from 'primevue/column';
@@ -186,46 +186,42 @@ import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Paginator from 'primevue/paginator';
 import Select from 'primevue/select';
+import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
 import { formatDateHour } from '../utils/formatDate';
 
-const loading = ref(false);
-const records = ref([]);
 const clients = ref([]);
-const errorMessages = ref([]);
-const searchQuery = ref('');
-const sortField = ref('created_at');
-const sortOrder = ref(-1);
-
 const filters = reactive({
   clientId: null,
   startDate: '',
   endDate: '',
 });
 
-const pagination = reactive({
-  page: 1,
-  perPage: 10,
-  total: 0,
+const {
+  items: records,
+  loading,
+  errorMessages,
+  searchQuery,
+  perPage,
+  total,
+  sortField,
+  sortOrder,
+  firstRecordIndex,
+  load: fetchRecords,
+  handlePageChange,
+  handleSort,
+} = usePaginatedList('/clients/charge-logs', {
+  sortParam: 'sortBy',
+  defaultSortField: 'created_at',
+  defaultSortOrder: -1,
+  errorMessage: 'Nao foi possivel buscar o historico.',
+  getFilters: () => ({ ...filters }),
+  validateFilters: () => (
+    filters.startDate && filters.endDate && filters.startDate > filters.endDate
+      ? 'A data inicial nao pode ser maior que a data final.'
+      : null
+  ),
 });
-
-const firstRecordIndex = computed(() => (pagination.page - 1) * pagination.perPage);
-
-const normalizeMessages = (errorData, fallbackMessage = 'Ocorreu um erro.') => {
-  if (!errorData) {
-    return [fallbackMessage];
-  }
-
-  if (errorData.message) {
-    return Array.isArray(errorData.message) ? errorData.message : [errorData.message];
-  }
-
-  if (typeof errorData === 'string') {
-    return [errorData];
-  }
-
-  return [fallbackMessage];
-};
 
 const currency = (value) => (
   new Intl.NumberFormat('pt-BR', {
@@ -255,85 +251,6 @@ const getInitials = (value) => (
     .join('') || 'HC'
 );
 
-const getOrderDir = () => (sortOrder.value === 1 ? 'asc' : 'desc');
-
-const buildHistoryQuery = () => {
-  const params = new URLSearchParams({
-    page: String(pagination.page),
-    perPage: String(pagination.perPage),
-    sortBy: sortField.value,
-    orderDir: getOrderDir(),
-  });
-
-  if (filters.clientId) {
-    params.append('clientId', filters.clientId);
-  }
-
-  if (searchQuery.value) {
-    params.append('search', searchQuery.value);
-  }
-
-  if (filters.startDate) {
-    params.append('startDate', filters.startDate);
-  }
-
-  if (filters.endDate) {
-    params.append('endDate', filters.endDate);
-  }
-
-  return params.toString();
-};
-
-// so a resposta da ultima busca pode atualizar a lista
-let latestRequest = 0;
-const fetchRecords = async () => {
-  const request = ++latestRequest;
-  if (filters.startDate && filters.endDate && filters.startDate > filters.endDate) {
-    loading.value = false;
-    records.value = [];
-    pagination.total = 0;
-    errorMessages.value = ['A data inicial nao pode ser maior que a data final.'];
-    return;
-  }
-
-  loading.value = true;
-  errorMessages.value = [];
-
-  try {
-    const response = await apiService.get(`/clients/charge-logs?${buildHistoryQuery()}`);
-    const data = await response.json();
-
-    if (request !== latestRequest) {
-      return;
-    }
-
-    if (!response.ok) {
-      records.value = [];
-      pagination.total = 0;
-      errorMessages.value = normalizeMessages(data, 'Erro ao buscar historico.');
-      throw new Error(errorMessages.value[0]);
-    }
-
-    records.value = data.data || [];
-    pagination.page = Number(data.meta?.page || pagination.page);
-    pagination.perPage = Number(data.meta?.perPage || pagination.perPage);
-    pagination.total = Number(data.meta?.total || 0);
-  } catch (error) {
-    if (request !== latestRequest) {
-      return;
-    }
-
-    console.error('Fetch Charge History Error:', error);
-    if (!errorMessages.value.length) {
-      errorMessages.value = ['Ocorreu um erro inesperado ao buscar o historico.'];
-    }
-  } finally {
-    if (request === latestRequest) {
-      loading.value = false;
-    }
-  }
-};
-
 const fetchClients = async () => {
   try {
     const response = await apiService.get('/clients?perPage=500&sortBy=name&orderDir=asc');
@@ -349,36 +266,6 @@ const fetchClients = async () => {
     errorMessages.value.push('Erro ao carregar lista de clientes.');
   }
 };
-
-const handlePageChange = (event) => {
-  pagination.page = event.page + 1;
-  pagination.perPage = event.rows;
-  fetchRecords();
-};
-
-const handleSort = (event) => {
-  sortField.value = event.sortField || 'created_at';
-  sortOrder.value = event.sortOrder || -1;
-  pagination.page = 1;
-  fetchRecords();
-};
-
-let searchDebounce = null;
-watch(searchQuery, () => {
-  clearTimeout(searchDebounce);
-  searchDebounce = setTimeout(() => {
-    pagination.page = 1;
-    fetchRecords();
-  }, 400);
-});
-
-watch(
-  () => [filters.clientId, filters.startDate, filters.endDate],
-  () => {
-    pagination.page = 1;
-    fetchRecords();
-  },
-);
 
 onMounted(() => {
   fetchClients();

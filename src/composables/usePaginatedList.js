@@ -13,9 +13,19 @@ const SEARCH_DEBOUNCE_MS = 400;
  * @param {string} options.defaultSortField
  * @param {1|-1} [options.defaultSortOrder]
  * @param {string} options.errorMessage usada quando a API nao envia mensagem
+ * @param {() => object} [options.getFilters] filtros extras da query; valores vazios sao omitidos.
+ *   Quando um deles muda, a lista recarrega da primeira pagina
+ * @param {() => string|null} [options.validateFilters] mensagem de erro que impede a requisicao
  */
 export function usePaginatedList(endpoint, options) {
-  const { sortParam, defaultSortField, defaultSortOrder = 1, errorMessage } = options;
+  const {
+    sortParam,
+    defaultSortField,
+    defaultSortOrder = 1,
+    errorMessage,
+    getFilters,
+    validateFilters,
+  } = options;
 
   const items = ref([]);
   const loading = ref(false);
@@ -41,6 +51,12 @@ export function usePaginatedList(endpoint, options) {
       params.append('search', searchQuery.value);
     }
 
+    Object.entries(getFilters?.() || {}).forEach(([name, value]) => {
+      if (value) {
+        params.append(name, value);
+      }
+    });
+
     return params.toString();
   };
 
@@ -48,6 +64,16 @@ export function usePaginatedList(endpoint, options) {
   let latestRequest = 0;
   const load = async () => {
     const request = ++latestRequest;
+
+    const invalidFilters = validateFilters?.();
+    if (invalidFilters) {
+      loading.value = false;
+      items.value = [];
+      total.value = 0;
+      errorMessages.value = [invalidFilters];
+      return;
+    }
+
     loading.value = true;
     errorMessages.value = [];
 
@@ -115,6 +141,10 @@ export function usePaginatedList(endpoint, options) {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(loadFirstPage, SEARCH_DEBOUNCE_MS);
   });
+
+  if (getFilters) {
+    watch(getFilters, loadFirstPage);
+  }
 
   onScopeDispose(() => {
     clearTimeout(searchTimer);

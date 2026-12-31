@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { effectScope, nextTick } from "vue";
+import { effectScope, nextTick, reactive } from "vue";
 import { usePaginatedList } from "../../src/composables/usePaginatedList";
 import { apiService } from "../../src/services/apiService";
 
@@ -179,6 +179,51 @@ describe("usePaginatedList", () => {
     await list.reloadAfterRemoval();
 
     expect(lastQuery().page).toBe("3");
+  });
+
+  describe("filtros extras", () => {
+    const setupFilters = (validateFilters) => {
+      const filters = reactive({ clientId: null, startDate: "" });
+      const list = setup({ getFilters: () => ({ ...filters }), validateFilters });
+      return { filters, list };
+    };
+
+    it("envia so os filtros preenchidos e volta para a primeira pagina", async () => {
+      const { filters, list } = setupFilters();
+      await list.handlePageChange({ page: 2, rows: 10 });
+      expect(lastQuery()).not.toHaveProperty("clientId");
+
+      filters.clientId = "c1";
+      await nextTick();
+
+      expect(apiService.get).toHaveBeenCalledTimes(2);
+      expect(lastQuery()).toMatchObject({ page: "1", clientId: "c1" });
+      expect(lastQuery()).not.toHaveProperty("startDate");
+    });
+
+    it("com filtro invalido, mostra o erro sem requisitar e ignora a resposta pendente", async () => {
+      const pending = deferred();
+      apiService.get.mockReturnValueOnce(pending.promise);
+      const { filters, list } = setupFilters(() =>
+        filters.startDate === "ruim" ? "Periodo invalido." : null
+      );
+      const first = list.load();
+
+      filters.startDate = "ruim";
+      await nextTick();
+      pending.resolve(pageOf(["antigo"]));
+      await first;
+
+      expect(apiService.get).toHaveBeenCalledTimes(1);
+      expect(list.errorMessages.value).toEqual(["Periodo invalido."]);
+      expect(names(list)).toEqual([]);
+      expect(list.loading.value).toBe(false);
+
+      filters.startDate = "2026-03-05";
+      await nextTick();
+      expect(apiService.get).toHaveBeenCalledTimes(2);
+      expect(list.errorMessages.value).toEqual([]);
+    });
   });
 
   it("cancela a busca pendente ao sair da tela", async () => {
