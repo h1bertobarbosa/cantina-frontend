@@ -4,6 +4,7 @@ import {
   formatAmount,
   formatDateTimeLabel,
   getBillingStatusMeta,
+  getOverpaidAmount,
   getPaymentMethodText,
 } from "../../src/utils/billingDisplay";
 
@@ -21,6 +22,14 @@ describe("billingDisplay", () => {
     expect(plain(formatAmount(10, "CREDIT"))).toBe("-R$ 10,00");
     expect(plain(formatAmount(-10, "CREDIT"))).toBe("-R$ 10,00");
     expect(plain(formatAmount(10, "DEBIT"))).toBe("R$ 10,00");
+  });
+
+  it("calcula quanto o pagamento passa do saldo", () => {
+    expect(getOverpaidAmount(999, 30)).toBe(969);
+    expect(getOverpaidAmount(0.3, 0.1 + 0.2)).toBe(0);
+    expect(getOverpaidAmount(30.01, "30")).toBe(0.01);
+    expect(getOverpaidAmount(20, 30)).toBe(0);
+    expect(getOverpaidAmount(null, 30)).toBe(0);
   });
 
   it("usa o status da API e, sem ele, deduz pelo pagamento", () => {

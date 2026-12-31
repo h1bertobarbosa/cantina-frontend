@@ -34,6 +34,11 @@ export const currency = (value) => {
   });
 };
 
+// Quanto o pagamento passa do saldo, em centavos inteiros para evitar erro de arredondamento
+export const getOverpaidAmount = (amount, balance) => (
+  Math.max(0, Math.round(Number(amount || 0) * 100) - Math.round(Number(balance || 0) * 100)) / 100
+);
+
 export const formatAmount = (amount, type) => {
   let normalizedAmount = Number(amount) || 0;
 
