@@ -15,6 +15,10 @@ COPY . .
 ARG VUE_APP_BACKEND_BASE_URL
 ENV VUE_APP_BACKEND_BASE_URL=${VUE_APP_BACKEND_BASE_URL}
 
+# Tag exibida no rodapé (sem ela, aparece "dev")
+ARG VUE_APP_VERSION
+ENV VUE_APP_VERSION=${VUE_APP_VERSION}
+
 RUN npm run build
 
 # Etapa 2: servir os arquivos compilados
