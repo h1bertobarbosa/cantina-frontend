@@ -21,6 +21,9 @@ ENV VUE_APP_VERSION=${VUE_APP_VERSION}
 
 RUN npm run build
 
+# Servido pelo nginx em /healthcheck
+RUN printf '{"status":"UP","version":"%s"}' "${VUE_APP_VERSION:-dev}" > dist/healthcheck.json
+
 # Etapa 2: servir os arquivos compilados
 FROM nginxinc/nginx-unprivileged:stable-alpine
 
