@@ -95,7 +95,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="sales-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -1048,12 +1047,6 @@ onMounted(() => {
   font-size: 0.82rem;
 }
 
-.sales-table {
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 22px;
-}
-
 .sale-client {
   display: flex;
   align-items: center;
@@ -1090,7 +1083,7 @@ onMounted(() => {
 
 .actions-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 4px;
 }
 

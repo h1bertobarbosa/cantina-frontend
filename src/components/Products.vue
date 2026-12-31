@@ -64,7 +64,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="products-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -593,12 +592,6 @@ onMounted(() => {
   width: min(100%, 360px);
 }
 
-.products-table {
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 22px;
-}
-
 .product-cell {
   display: flex;
   align-items: center;
@@ -625,7 +618,7 @@ onMounted(() => {
 
 .actions-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 4px;
 }
 

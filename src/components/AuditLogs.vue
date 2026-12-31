@@ -101,7 +101,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="audit-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -353,7 +352,7 @@ onMounted(() => {
 
 .page-eyebrow {
   margin: 0 0 8px;
-  color: #54606d;
+  color: var(--app-text-muted);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -362,7 +361,7 @@ onMounted(() => {
 
 .page-title {
   margin: 0;
-  color: #152238;
+  color: var(--app-text);
   font-size: clamp(1.8rem, 3vw, 2.6rem);
   letter-spacing: 0;
 }
@@ -370,11 +369,7 @@ onMounted(() => {
 .page-subtitle {
   max-width: 680px;
   margin: 8px 0 0;
-  color: #64748b;
-}
-
-.page-message {
-  border-radius: 8px;
+  color: var(--app-text-muted);
 }
 
 .message-list {
@@ -383,8 +378,7 @@ onMounted(() => {
 }
 
 .audit-card {
-  border-radius: 8px;
-  overflow: hidden;
+  border: 1px solid var(--app-border);
 }
 
 .card-toolbar {
@@ -396,13 +390,13 @@ onMounted(() => {
 
 .card-title {
   margin: 0;
-  color: #172033;
+  color: var(--app-text);
   font-size: 1.1rem;
 }
 
 .card-subtitle {
   margin: 4px 0 0;
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .filters-grid {
@@ -418,7 +412,7 @@ onMounted(() => {
 }
 
 .field-label {
-  color: #475569;
+  color: var(--app-text);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -427,11 +421,6 @@ onMounted(() => {
 
 .audit-search {
   align-self: end;
-}
-
-.audit-table {
-  overflow: hidden;
-  border-radius: 8px;
 }
 
 .audit-user {
@@ -446,12 +435,12 @@ onMounted(() => {
 }
 
 .audit-user small {
-  color: #64748b;
+  color: var(--app-text-muted);
 }
 
 .audit-user__avatar {
-  background: #17324d;
-  color: #fff;
+  background: var(--app-primary-soft);
+  color: var(--app-primary-dark);
 }
 
 .mono-value {
@@ -465,7 +454,7 @@ onMounted(() => {
   gap: 8px;
   justify-items: center;
   padding: 34px;
-  color: #64748b;
+  color: var(--app-text-muted);
 }
 
 .details-grid {
@@ -479,14 +468,14 @@ onMounted(() => {
   display: grid;
   gap: 4px;
   padding: 12px;
-  border: 1px solid #d9e2ec;
-  border-radius: 8px;
-  background: #f8fafc;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-control-radius);
+  background: var(--app-surface-muted);
 }
 
-.details-item span,
+.details-item span:not(.p-tag),
 .json-block__header {
-  color: #64748b;
+  color: var(--app-text-muted);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -495,8 +484,8 @@ onMounted(() => {
 
 .json-block {
   overflow: hidden;
-  border: 1px solid #d9e2ec;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-control-radius);
   background: #0f172a;
 }
 

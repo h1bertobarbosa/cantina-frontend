@@ -101,7 +101,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="history-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -334,12 +333,6 @@ onMounted(() => {
 .history-search {
   width: 100%;
   align-self: end;
-}
-
-.history-table {
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 22px;
 }
 
 .history-client {

@@ -64,7 +64,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="clients-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -939,12 +938,6 @@ fetchClients();
   width: min(100%, 360px);
 }
 
-.clients-table {
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 22px;
-}
-
 .client-cell {
   display: flex;
   align-items: center;
@@ -971,7 +964,7 @@ fetchClients();
 
 .actions-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 4px;
 }
 

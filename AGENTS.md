@@ -37,6 +37,7 @@
 | `src/utils/currencyInput.js` | `handleCurrencyDecimalKey`: aceita ponto como vírgula decimal nos `InputNumber` de moeda. |
 | `src/utils/billingDisplay.js` | Exibição de faturas (valor com sinal, excedente do saldo, status, método de pagamento e suas opções), usada por `Billings.vue` e seus diálogos. |
 | `src/assets/dashboard-theme.css` | Fonte única de verdade para variáveis visuais globais (`--app-*`) e overrides de componentes PrimeVue. |
+| `src/theme/preset.js` | Tema do PrimeVue: Aura com o azul do sistema e os raios de `dashboard-theme.css`. O CSS do PrimeVue fica em uma camada (`cssLayer`), então o CSS do projeto sempre vence. |
 | `LAYOUT_RULES.md` | Regras de UI/UX obrigatórias para qualquer tela nova ou refatorada — leia antes de mexer em layout. |
 | `docker/` | `Dockerfile` + `nginx.conf` para build de produção servido via Nginx. |
 

@@ -382,6 +382,7 @@ onMounted(() => {
 
 .metric-card__icon {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 54px;

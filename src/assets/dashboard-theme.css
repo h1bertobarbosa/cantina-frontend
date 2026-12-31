@@ -1,7 +1,9 @@
 :root {
   --app-font-family: "Inter", "Roboto", sans-serif;
   --app-control-radius: 14px;
+  --app-control-height: 48px;
   --app-card-radius: 28px;
+  --app-card-padding: 24px;
   --app-shell-background:
     radial-gradient(circle at top left, rgba(74, 144, 226, 0.2), transparent 30%),
     radial-gradient(circle at bottom right, rgba(16, 64, 124, 0.18), transparent 28%),
@@ -32,10 +34,6 @@ body {
   color: var(--app-text);
 }
 
-.v-application {
-  font-family: var(--app-font-family);
-}
-
 .p-component,
 .p-inputtext,
 .p-button,
@@ -50,36 +48,55 @@ body {
   font-family: var(--app-font-family);
 }
 
-.p-inputtext,
-.p-password-input,
-.p-button,
-.p-message,
-.p-card,
-.p-drawer,
-.p-toolbar,
-.p-dialog,
-.p-paginator {
-  border-radius: var(--app-control-radius);
-}
-
 .p-card {
-  border-radius: var(--app-card-radius);
   box-shadow: var(--app-shadow);
 }
 
 .p-card .p-card-body {
-  padding: 0;
+  padding: var(--app-card-padding);
+}
+
+/* A lista ocupa o card de ponta a ponta: sem moldura dentro de moldura e com mais espaco para as colunas */
+.p-card-content > .p-datatable {
+  margin-inline: calc(-1 * var(--app-card-padding));
+  border-top: 1px solid var(--app-border);
+}
+
+.p-card-content > .p-datatable tr > :first-child {
+  padding-left: var(--app-card-padding);
+}
+
+.p-card-content > .p-datatable tr > :last-child {
+  padding-right: var(--app-card-padding);
 }
 
 .p-inputtext {
   width: 100%;
-  min-height: 48px;
+  min-height: var(--app-control-height);
+}
+
+.field-block {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.field-block > label {
+  color: var(--app-text);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.p-select {
+  min-height: var(--app-control-height);
+  align-items: center;
+}
+
+.p-paginator .p-select {
+  min-height: 40px;
 }
 
 .p-password {
   width: 100%;
-  border-radius: var(--app-control-radius);
-  overflow: hidden;
 }
 
 .p-password .p-password-input {
@@ -87,8 +104,24 @@ body {
 }
 
 .p-button {
-  min-height: 48px;
+  min-height: var(--app-control-height);
   font-weight: 600;
+}
+
+.p-button.p-button-icon-only {
+  flex-shrink: 0;
+  width: 40px;
+  min-height: 40px;
+}
+
+.p-datatable .p-button.p-button-icon-only {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+}
+
+.p-avatar {
+  flex-shrink: 0;
 }
 
 .p-button.p-button-text {
@@ -130,11 +163,11 @@ body {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 1rem 1.1rem;
+  padding: 1rem 0.75rem;
 }
 
 .p-datatable .p-datatable-tbody > tr > td {
-  padding: 1rem 1.1rem;
+  padding: 1rem 0.75rem;
   color: var(--app-text);
 }
 
@@ -143,7 +176,7 @@ body {
 }
 
 .p-paginator {
-  padding: 1rem 1.25rem 1.25rem;
+  padding: 1rem 0 0;
   justify-content: flex-end;
 }
 
@@ -151,16 +184,20 @@ body {
   border: 0;
 }
 
-.v-field,
-.v-field__input,
-.v-btn,
-.v-card,
-.v-sheet,
-.v-list,
-.v-alert {
-  border-radius: var(--app-control-radius);
+/* Notebooks: colunas e acoes mais juntas, para a lista caber sem barra de rolagem */
+@media (max-width: 1439px) {
+  .p-datatable .p-datatable-thead > tr > th,
+  .p-datatable .p-datatable-tbody > tr > td {
+    padding-inline: 0.5rem;
+  }
+
+  .p-datatable .p-button.p-button-icon-only {
+    width: 32px;
+  }
 }
 
-.v-card {
-  box-shadow: var(--app-shadow);
+@media (max-width: 959px) {
+  :root {
+    --app-card-padding: 16px;
+  }
 }

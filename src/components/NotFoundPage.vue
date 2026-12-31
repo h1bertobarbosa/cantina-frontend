@@ -50,7 +50,6 @@ const router = useRouter();
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 16px;
   text-align: center;
 }
 

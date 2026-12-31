@@ -262,7 +262,8 @@ export default {
 }
 
 .auth-panel--form {
-  padding: 32px;
+  --app-card-padding: 32px;
+
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--app-border);
 }
@@ -391,8 +392,11 @@ export default {
     min-height: auto;
   }
 
-  .auth-panel--brand,
   .auth-panel--form {
+    --app-card-padding: 24px;
+  }
+
+  .auth-panel--brand {
     padding: 24px;
   }
 
