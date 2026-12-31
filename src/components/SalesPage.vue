@@ -139,10 +139,18 @@
             sort-field="payment_method"
           >
             <template #body="{ data }">
-              <Tag
-                :value="getPaymentMethodText(data.paymentMethod)"
-                :severity="getPaymentMethodSeverity(data.paymentMethod)"
-              />
+              <div class="payment-tags">
+                <Tag
+                  v-if="!data.isReversal"
+                  :value="getPaymentMethodText(data.paymentMethod)"
+                  :severity="getPaymentMethodSeverity(data.paymentMethod)"
+                />
+                <Tag
+                  v-if="getReversalLabel(data)"
+                  :value="getReversalLabel(data)"
+                  severity="secondary"
+                />
+              </div>
             </template>
           </Column>
 
@@ -152,7 +160,7 @@
             sortable
           >
             <template #body="{ data }">
-              {{ currency(data.amount) }}
+              {{ currency(getSignedAmount(data)) }}
             </template>
           </Column>
 
@@ -487,7 +495,20 @@
           <span class="details-item__label">Descricao</span>
           <strong>{{ saleToView.description || 'N/A' }}</strong>
         </div>
-        <div class="details-item">
+        <div
+          v-if="getReversalLabel(saleToView)"
+          class="details-item"
+        >
+          <span class="details-item__label">Situacao</span>
+          <Tag
+            :value="getReversalLabel(saleToView)"
+            severity="secondary"
+          />
+        </div>
+        <div
+          v-if="!saleToView.isReversal"
+          class="details-item"
+        >
           <span class="details-item__label">Metodo de pagamento</span>
           <Tag
             :value="getPaymentMethodText(saleToView.paymentMethod)"
@@ -496,7 +517,7 @@
         </div>
         <div class="details-item">
           <span class="details-item__label">Valor</span>
-          <strong>{{ currency(saleToView.amount) }}</strong>
+          <strong>{{ currency(getSignedAmount(saleToView)) }}</strong>
         </div>
         <div class="details-item">
           <span class="details-item__label">Data da compra</span>
@@ -694,6 +715,14 @@ const getInitials = (value) => (
     .map((part) => part[0]?.toUpperCase())
     .join('') || 'VD'
 );
+
+const getReversalLabel = (sale) => {
+  if (sale.isReversal) return 'Estorno';
+  return sale.isReversed ? 'Estornado' : '';
+};
+
+// O estorno chega com valor positivo, mas desfaz o lancamento original
+const getSignedAmount = (sale) => (sale.isReversal ? -Number(sale.amount) : sale.amount);
 
 const currency = (value) => {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
@@ -1079,6 +1108,12 @@ onMounted(() => {
 
 .actions-column--small {
   width: 90px;
+}
+
+.payment-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .actions-row {
