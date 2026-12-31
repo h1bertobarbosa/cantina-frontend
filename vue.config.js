@@ -16,6 +16,7 @@ process.env.VUE_APP_VERSION = process.env.VUE_APP_VERSION || getLocalVersion();
 
 module.exports = defineConfig({
   transpileDependencies: true,
+  productionSourceMap: false,
   configureWebpack: {
     plugins: [
       new webpack.DefinePlugin({

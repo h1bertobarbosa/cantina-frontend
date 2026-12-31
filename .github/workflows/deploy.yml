@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - run: npm ci
@@ -88,6 +88,8 @@ jobs:
           docker exec web grep -rqF "$API_URL" /usr/share/nginx/html/js
           docker exec web grep -rqF "$GITHUB_REF_NAME" /usr/share/nginx/html/js
           curl -fsS http://127.0.0.1:8080/healthcheck | grep -qF "\"version\":\"$GITHUB_REF_NAME\""
+          # /docs e rota do sistema e tambem pasta de imagens
+          curl -fsS http://127.0.0.1:8080/docs | grep -q 'id="app"'
           docker rm -f web
 
       - name: Deploy na VPS
