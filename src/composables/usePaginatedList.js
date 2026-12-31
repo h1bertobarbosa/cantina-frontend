@@ -60,7 +60,9 @@ export function usePaginatedList(endpoint, options) {
       }
 
       if (!response.ok) {
-        throw data.message || `Erro ${response.status}: ${errorMessage}`;
+        console.error(`Erro ao listar ${endpoint}:`, data);
+        errorMessages.value = normalizeMessages(data, `Erro ${response.status}: ${errorMessage}`);
+        return;
       }
 
       items.value = data.data || [];
@@ -73,7 +75,8 @@ export function usePaginatedList(endpoint, options) {
       }
 
       console.error(`Erro ao listar ${endpoint}:`, error);
-      errorMessages.value = normalizeMessages(error, errorMessage);
+      // falha de rede ou resposta invalida: a mensagem original e tecnica e em ingles
+      errorMessages.value = [errorMessage];
     } finally {
       if (request === latestRequest) {
         loading.value = false;

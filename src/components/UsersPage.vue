@@ -158,9 +158,9 @@
         </DataTable>
 
         <Paginator
-          v-if="pagination.total > 0"
-          :rows="pagination.perPage"
-          :total-records="pagination.total"
+          v-if="total > 0"
+          :rows="perPage"
+          :total-records="total"
           :first="firstRecordIndex"
           :rows-per-page-options="[10, 20, 50]"
           template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
@@ -447,7 +447,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import Avatar from 'primevue/avatar';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -461,11 +461,30 @@ import Message from 'primevue/message';
 import Paginator from 'primevue/paginator';
 import Password from 'primevue/password';
 import { jwtDecode } from 'jwt-decode';
+import { usePaginatedList } from '@/composables/usePaginatedList';
 import { apiService } from '@/services/apiService';
 import { formatDateHour } from '@/utils/formatDate';
 
-const users = ref([]);
-const loading = ref(false);
+const {
+  items: users,
+  loading,
+  errorMessages,
+  searchQuery,
+  perPage,
+  total,
+  sortField,
+  sortOrder,
+  firstRecordIndex,
+  load: fetchUsers,
+  reloadAfterRemoval,
+  handlePageChange,
+  handleSort,
+} = usePaginatedList('/users', {
+  sortParam: 'orderBy',
+  defaultSortField: 'name',
+  errorMessage: 'Nao foi possivel buscar os usuarios.',
+});
+
 const saving = ref(false);
 const savingPassword = ref(false);
 const deleting = ref(false);
@@ -486,20 +505,10 @@ const currentUserDetails = ref({});
 const passwordTarget = ref({});
 const userToDeleteId = ref(null);
 
-const errorMessages = ref([]);
 const dialogErrorMessages = ref([]);
 const passwordErrorMessages = ref([]);
-const searchQuery = ref('');
 
 const currentUserId = ref(null);
-const sortField = ref('name');
-const sortOrder = ref(1);
-
-const pagination = reactive({
-  page: 1,
-  perPage: 10,
-  total: 0,
-});
 
 const userFormErrors = reactive({
   name: '',
@@ -516,8 +525,6 @@ const passwordFormErrors = reactive({
   password: '',
   passwordConfirm: '',
 });
-
-const firstRecordIndex = computed(() => (pagination.page - 1) * pagination.perPage);
 
 const normalizeMessages = (errorData, fallbackMessage = 'Ocorreu um erro.') => {
   if (!errorData) {
@@ -557,65 +564,6 @@ const getInitials = (value) => (
 );
 
 const isCurrentUser = (userId) => userId && userId === currentUserId.value;
-
-const getOrderDir = () => (sortOrder.value === 1 ? 'asc' : 'desc');
-
-const buildUsersQuery = () => {
-  const params = new URLSearchParams({
-    page: String(pagination.page),
-    perPage: String(pagination.perPage),
-    orderBy: sortField.value,
-    orderDir: getOrderDir(),
-  });
-
-  if (searchQuery.value) {
-    params.append('search', searchQuery.value);
-  }
-
-  return params.toString();
-};
-
-// so a resposta da ultima busca pode atualizar a lista
-let latestRequest = 0;
-const fetchUsers = async () => {
-  const request = ++latestRequest;
-  loading.value = true;
-  errorMessages.value = [];
-
-  try {
-    const response = await apiService.get(`/users?${buildUsersQuery()}`);
-    const data = await response.json();
-
-    if (request !== latestRequest) {
-      return;
-    }
-
-    if (!response.ok) {
-      users.value = [];
-      pagination.total = 0;
-      errorMessages.value = normalizeMessages(data, 'Erro ao buscar usuarios.');
-      throw new Error(errorMessages.value[0]);
-    }
-
-    users.value = data.data || [];
-    pagination.page = Number(data.meta?.page || pagination.page);
-    pagination.perPage = Number(data.meta?.perPage || pagination.perPage);
-    pagination.total = Number(data.meta?.total || 0);
-  } catch (error) {
-    if (request !== latestRequest) {
-      return;
-    }
-
-    console.error('Fetch Users Error:', error);
-    if (!errorMessages.value.length) {
-      errorMessages.value = ['Ocorreu um erro inesperado ao buscar usuarios.'];
-    }
-  } finally {
-    if (request === latestRequest) {
-      loading.value = false;
-    }
-  }
-};
 
 const resetCurrentUser = () => {
   currentUser.id = null;
@@ -859,11 +807,7 @@ const executeDelete = async () => {
 
     cancelDelete();
 
-    if (users.value.length === 1 && pagination.page > 1) {
-      pagination.page -= 1;
-    }
-
-    await fetchUsers();
+    await reloadAfterRemoval();
   } catch (error) {
     console.error('Delete User Error:', error);
     if (!errorMessages.value.length) {
@@ -873,19 +817,6 @@ const executeDelete = async () => {
   } finally {
     deleting.value = false;
   }
-};
-
-const handlePageChange = (event) => {
-  pagination.page = event.page + 1;
-  pagination.perPage = event.rows;
-  fetchUsers();
-};
-
-const handleSort = (event) => {
-  sortField.value = event.sortField || 'name';
-  sortOrder.value = event.sortOrder || 1;
-  pagination.page = 1;
-  fetchUsers();
 };
 
 const loadCurrentUserId = () => {
@@ -903,15 +834,6 @@ const loadCurrentUserId = () => {
     currentUserId.value = null;
   }
 };
-
-let searchDebounce = null;
-watch(searchQuery, () => {
-  clearTimeout(searchDebounce);
-  searchDebounce = setTimeout(() => {
-    pagination.page = 1;
-    fetchUsers();
-  }, 400);
-});
 
 onMounted(() => {
   loadCurrentUserId();

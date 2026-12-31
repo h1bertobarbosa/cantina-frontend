@@ -160,9 +160,9 @@
         </DataTable>
 
         <Paginator
-          v-if="totalRecords > 0"
-          :rows="pageSize"
-          :total-records="totalRecords"
+          v-if="total > 0"
+          :rows="perPage"
+          :total-records="total"
           :first="firstRecordIndex"
           :rows-per-page-options="[10, 20, 50]"
           template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
@@ -503,7 +503,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import Avatar from 'primevue/avatar';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -516,13 +516,32 @@ import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Paginator from 'primevue/paginator';
 import Select from 'primevue/select';
+import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
 import { vMaska } from '../directives/maska';
 import { formatDateHour } from '../utils/formatDate';
 import { normalizeMessages } from '../utils/normalizeMessages';
 
-const clients = ref([]);
-const loading = ref(false);
+const {
+  items: clients,
+  loading,
+  errorMessages: generalErrorMessages,
+  searchQuery,
+  perPage,
+  total,
+  sortField,
+  sortOrder,
+  firstRecordIndex,
+  load: fetchClients,
+  reloadAfterRemoval,
+  handlePageChange,
+  handleSort,
+} = usePaginatedList('/clients', {
+  sortParam: 'sortBy',
+  defaultSortField: 'name',
+  errorMessage: 'Nao foi possivel buscar os clientes.',
+});
+
 const saving = ref(false);
 const deleting = ref(false);
 const loadingDependencies = ref(false);
@@ -535,7 +554,6 @@ const showDeleteConfirmDialog = ref(false);
 const showDependenciesDialog = ref(false);
 const showRemoveDependencyDialog = ref(false);
 
-const generalErrorMessages = ref([]);
 const modalErrorMessages = ref([]);
 const dependencyErrorMessages = ref([]);
 
@@ -550,13 +568,6 @@ const dependencyDetails = reactive({
   responsible: null,
   dependents: [],
 });
-
-const currentPage = ref(1);
-const pageSize = ref(10);
-const totalRecords = ref(0);
-const searchQuery = ref('');
-const sortField = ref('name');
-const sortOrder = ref(1);
 
 const getEmptyClient = () => ({
   id: null,
@@ -578,7 +589,6 @@ const maskOptions = {
   mask: ['(##) ####-####', '(##) #####-####'],
 };
 
-const firstRecordIndex = computed(() => (currentPage.value - 1) * pageSize.value);
 const eligibleDependents = computed(() => {
   const linkedIds = new Set(dependencyDetails.dependents.map((dependent) => dependent.id));
   return dependencyCandidates.value.filter((candidate) => (
@@ -587,8 +597,6 @@ const eligibleDependents = computed(() => {
       && !linkedIds.has(candidate.id)
   ));
 });
-
-const getOrderDir = () => (sortOrder.value === -1 ? 'desc' : 'asc');
 
 const resetFormErrors = () => {
   formErrors.name = '';
@@ -640,76 +648,6 @@ const formatDateWithHour = (dateString) => {
   } catch (error) {
     return dateString;
   }
-};
-
-// so a resposta da ultima busca pode atualizar a lista
-let latestRequest = 0;
-const fetchClients = async () => {
-  const request = ++latestRequest;
-  loading.value = true;
-  generalErrorMessages.value = [];
-
-  try {
-    const params = new URLSearchParams({
-      page: String(currentPage.value),
-      perPage: String(pageSize.value),
-      sortBy: sortField.value,
-      orderDir: getOrderDir(),
-    });
-
-    if (searchQuery.value) {
-      params.append('search', searchQuery.value);
-    }
-
-    const response = await apiService.get(`/clients?${params.toString()}`);
-    const data = await response.json();
-
-    if (request !== latestRequest) {
-      return;
-    }
-
-    if (!response.ok) {
-      throw data.message || `Erro ${response.status}: Falha ao buscar clientes.`;
-    }
-
-    clients.value = data.data || [];
-    currentPage.value = Number(data.meta?.page || 1);
-    pageSize.value = Number(data.meta?.perPage || pageSize.value);
-    totalRecords.value = Number(data.meta?.total || 0);
-  } catch (error) {
-    if (request !== latestRequest) {
-      return;
-    }
-
-    console.error('Erro ao buscar clientes:', error);
-    generalErrorMessages.value = normalizeMessages(error, 'Erro ao buscar clientes.');
-  } finally {
-    if (request === latestRequest) {
-      loading.value = false;
-    }
-  }
-};
-
-let debounceTimer = null;
-watch(searchQuery, () => {
-  clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(() => {
-    currentPage.value = 1;
-    fetchClients();
-  }, 400);
-});
-
-const handlePageChange = (event) => {
-  currentPage.value = event.page + 1;
-  pageSize.value = event.rows;
-  fetchClients();
-};
-
-const handleSort = (event) => {
-  sortField.value = event.sortField || 'name';
-  sortOrder.value = event.sortOrder || 1;
-  currentPage.value = 1;
-  fetchClients();
 };
 
 const openAddClientDialog = () => {
@@ -937,11 +875,7 @@ const confirmDeleteClient = async () => {
 
     closeDeleteConfirmDialog();
 
-    if (clients.value.length === 1 && currentPage.value > 1) {
-      currentPage.value -= 1;
-    }
-
-    await fetchClients();
+    await reloadAfterRemoval();
   } catch (error) {
     console.error('Erro ao excluir cliente:', error);
     generalErrorMessages.value = normalizeMessages(error, 'Erro ao excluir cliente.');
