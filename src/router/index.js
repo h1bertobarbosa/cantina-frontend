@@ -52,6 +52,11 @@ const routes = [
         meta: { requiresAudit: true },
       },
       {
+        path: "invites",
+        component: () => import("../components/InvitesPage.vue"),
+        meta: { requiresAudit: true },
+      },
+      {
         path: "/charge-history",
         name: "ChargeHistory",
         component: () => import("../components/ChargeHistory.vue"),

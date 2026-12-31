@@ -45,7 +45,10 @@
               <h2 class="form-title">
                 Abrir conta
               </h2>
-              <p class="form-subtitle">
+              <p
+                v-if="inviteStatus === 'valid'"
+                class="form-subtitle"
+              >
                 Preencha os dados abaixo para criar seu ambiente inicial.
               </p>
             </div>
@@ -81,7 +84,16 @@
             {{ successMessage }}
           </Message>
 
+          <Message
+            v-if="inviteStatus !== 'valid'"
+            :severity="inviteStatus === 'checking' ? 'info' : 'warn'"
+            class="form-message"
+          >
+            {{ inviteMessage }}
+          </Message>
+
           <form
+            v-else
             class="auth-form"
             @submit.prevent="submitForm"
           >
@@ -268,6 +280,7 @@ import Message from 'primevue/message';
 import Password from 'primevue/password';
 import { apiService } from '../services/apiService';
 import { setAccessToken } from '../services/session';
+import { readInviteToken } from '../utils/inviteLink';
 import { normalizeMessages } from '../utils/normalizeMessages';
 
 export default {
@@ -281,6 +294,8 @@ export default {
   },
   data() {
     return {
+      inviteStatus: 'checking',
+      inviteMessage: '',
       companyName: '',
       companyEmail: '',
       companyDocument: '',
@@ -300,7 +315,48 @@ export default {
       },
     };
   },
+  computed: {
+    inviteToken() {
+      return readInviteToken(this.$route.hash);
+    },
+  },
+  watch: {
+    // Tambem cobre outro convite aberto na mesma aba
+    inviteToken: {
+      immediate: true,
+      handler: 'checkInvite',
+    },
+  },
   methods: {
+    async checkInvite() {
+      const token = this.inviteToken;
+      if (!token) {
+        this.inviteStatus = 'invalid';
+        this.inviteMessage = 'O cadastro só é feito com um link de convite. Peça o seu ao administrador do sistema.';
+        return;
+      }
+
+      this.inviteStatus = 'checking';
+      this.inviteMessage = 'Conferindo o convite...';
+      let messages = [];
+
+      try {
+        const response = await apiService.post('/signup/check-invite', { inviteToken: token });
+        if (!response.ok) {
+          messages = normalizeMessages(await response.json(), 'Não foi possível conferir o convite.');
+        }
+      } catch (error) {
+        console.error('Check Invite Error:', error);
+        messages = ['Não foi possível conferir o convite. Verifique sua conexão e recarregue a página.'];
+      }
+
+      // so vale a resposta do convite que esta aberto
+      if (token === this.inviteToken) {
+        this.inviteStatus = messages.length ? 'invalid' : 'valid';
+        this.inviteMessage = messages.join(' ');
+      }
+    },
+
     goToLogin() {
       this.$router.push('/signin');
     },
@@ -414,6 +470,7 @@ export default {
 
       try {
         const response = await apiService.post('/signup', {
+          inviteToken: this.inviteToken,
           companyName: this.companyName,
           companyEmail: this.companyEmail,
           companyDocument: this.companyDocument.replace(/\D/g, ''),
