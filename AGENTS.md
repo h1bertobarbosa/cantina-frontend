@@ -80,6 +80,12 @@ Regras de dependência observadas:
 * `UsersPage.vue` usa o alias `@/` (`@/services/apiService`, `@/utils/formatDate`) configurado em `jsconfig.json`/`vue.config.js` — é o único arquivo que faz isso. **Inconsistência isolada**, não um padrão a replicar nem a "corrigir" preventivamente; ao tocar em `UsersPage.vue` prefira manter consistência com o restante do arquivo, e ao criar telas novas prefira import relativo (padrão dominante).
 * Componentes PrimeVue são sempre importados individualmente (`import Button from 'primevue/button'`), nunca registrados globalmente em `main.js` (exceto `Toast`, via `ToastService`, e `PrimeVue` core). Siga esse padrão — não adicione registros globais de componentes PrimeVue.
 
+### Versão e documentação do PrimeVue
+
+* Mantenha `primevue` na 4.x, `@primeuix/themes` na 2.x e `primeicons` na 7.x. As versões principais seguintes exigem chave de licença: não use `@latest` nesses pacotes.
+* Consulte a documentação da versão 4, abrindo só a página necessária em Markdown: `https://v4.primevue.org/<página>.md` (ex.: `select.md`, `styled.md`). O índice fica em `https://v4.primevue.org/llms/llms.txt`.
+* Não use `primevue.dev` nem `primevue.org` como referência: descrevem a versão 5.
+
 ### Validação
 
 * Validação de formulário é sempre manual e local ao componente: função `validateForm`/`validateXForm` que popta um objeto `reactive` de erros (`formErrors`) e retorna um `boolean`. Não há biblioteca de validação (ex. vee-validate/yup) no projeto — não introduza uma sem necessidade clara, pois quebraria o padrão dominante.
