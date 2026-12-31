@@ -25,7 +25,7 @@
 | `src/components/*Page.vue`, `SignIn.vue`, `SignUp.vue`, `ChargeHistory.vue`, `DashBoard.vue` | Uma "página" por feature de negócio (Clientes, Produtos, Vendas, Faturas, Usuários, Dashboard, Login/Cadastro, Histórico). Cada uma é autocontida (fetch, validação, CRUD, layout). |
 | `src/components/GlobalLoading.vue` | Overlay de loading ligado ao contador do Vuex. |
 | `src/components/CustomPagination.vue`, `ClientCombo.vue`, `CurrencyInput.vue`, `Datepicker.vue` | **Não utilizados** em nenhuma tela atual (ver seção 6 — dívida técnica). |
-| `src/composables/usePaginatedList.js` | Listagem paginada da API: busca com debounce, ordenação, paginação, filtros extras, erros e descarte de respostas antigas. Usado por `Products.vue`, `ClientsPage.vue`, `UsersPage.vue`, `ChargeHistory.vue`, `AuditLogs.vue` e `SalesPage.vue`; `Billings.vue` ainda implementa isso localmente. |
+| `src/composables/usePaginatedList.js` | Listagem paginada da API: busca com debounce, ordenação, paginação, filtros extras, erros e descarte de respostas antigas. Usado por todas as telas com listagem paginada. |
 | `src/composables/useDisplay.js` | Composable de breakpoint (`mobile`, `smAndDown`, `mdAndUp`) baseado em `window.innerWidth`. |
 | `src/plugins/vuetify.js` | Shim que expõe `$vuetify.display` via `globalProperties` — não é o pacote Vuetify real (não está em `package.json`). Resquício de uma migração. |
 | `src/directives/maska.js` | Diretiva customizada `v-maska` para máscara de telefone (não é o pacote `vue-the-mask`, embora `vue-the-mask` também esteja registrado globalmente em `main.js`). |
