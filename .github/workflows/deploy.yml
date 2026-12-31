@@ -87,6 +87,7 @@ jobs:
           curl -fsS --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/ | grep -q 'id="app"'
           docker exec web grep -rqF "$API_URL" /usr/share/nginx/html/js
           docker exec web grep -rqF "$GITHUB_REF_NAME" /usr/share/nginx/html/js
+          curl -fsS http://127.0.0.1:8080/healthcheck | grep -qF "\"version\":\"$GITHUB_REF_NAME\""
           docker rm -f web
 
       - name: Deploy na VPS
