@@ -13,9 +13,19 @@ const SEARCH_DEBOUNCE_MS = 400;
  * @param {string} options.defaultSortField
  * @param {1|-1} [options.defaultSortOrder]
  * @param {string} options.errorMessage usada quando a API nao envia mensagem
+ * @param {() => object} [options.getFilters] filtros extras da query; valores vazios sao omitidos.
+ *   Quando um deles muda, a lista recarrega da primeira pagina
+ * @param {() => string|null} [options.validateFilters] mensagem de erro que impede a requisicao
  */
 export function usePaginatedList(endpoint, options) {
-  const { sortParam, defaultSortField, defaultSortOrder = 1, errorMessage } = options;
+  const {
+    sortParam,
+    defaultSortField,
+    defaultSortOrder = 1,
+    errorMessage,
+    getFilters,
+    validateFilters,
+  } = options;
 
   const items = ref([]);
   const loading = ref(false);
@@ -41,13 +51,34 @@ export function usePaginatedList(endpoint, options) {
       params.append('search', searchQuery.value);
     }
 
+    Object.entries(getFilters?.() || {}).forEach(([name, value]) => {
+      if (value) {
+        params.append(name, value);
+      }
+    });
+
     return params.toString();
+  };
+
+  // linhas antigas nao podem parecer resultado dos filtros atuais
+  const failWith = (messages) => {
+    items.value = [];
+    total.value = 0;
+    errorMessages.value = messages;
   };
 
   // so a resposta da ultima requisicao pode atualizar a lista
   let latestRequest = 0;
   const load = async () => {
     const request = ++latestRequest;
+
+    const invalidFilters = validateFilters?.();
+    if (invalidFilters) {
+      loading.value = false;
+      failWith([invalidFilters]);
+      return;
+    }
+
     loading.value = true;
     errorMessages.value = [];
 
@@ -61,7 +92,7 @@ export function usePaginatedList(endpoint, options) {
 
       if (!response.ok) {
         console.error(`Erro ao listar ${endpoint}:`, data);
-        errorMessages.value = normalizeMessages(data, `Erro ${response.status}: ${errorMessage}`);
+        failWith(normalizeMessages(data, `Erro ${response.status}: ${errorMessage}`));
         return;
       }
 
@@ -76,7 +107,7 @@ export function usePaginatedList(endpoint, options) {
 
       console.error(`Erro ao listar ${endpoint}:`, error);
       // falha de rede ou resposta invalida: a mensagem original e tecnica e em ingles
-      errorMessages.value = [errorMessage];
+      failWith([errorMessage]);
     } finally {
       if (request === latestRequest) {
         loading.value = false;
@@ -115,6 +146,10 @@ export function usePaginatedList(endpoint, options) {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(loadFirstPage, SEARCH_DEBOUNCE_MS);
   });
+
+  if (getFilters) {
+    watch(getFilters, loadFirstPage);
+  }
 
   onScopeDispose(() => {
     clearTimeout(searchTimer);

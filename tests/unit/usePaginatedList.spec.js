@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { effectScope, nextTick } from "vue";
+import { effectScope, nextTick, reactive } from "vue";
 import { usePaginatedList } from "../../src/composables/usePaginatedList";
 import { apiService } from "../../src/services/apiService";
 
@@ -161,6 +161,21 @@ describe("usePaginatedList", () => {
     expect(list.loading.value).toBe(false);
   });
 
+  it.each([
+    ["erro da API", () => Promise.resolve(reply({ message: "Negado" }, 403))],
+    ["falta de conexao", () => Promise.reject(new TypeError("Failed to fetch"))],
+  ])("esvazia a lista em caso de %s", async (_, response) => {
+    const list = setup();
+    await list.load();
+    expect(names(list)).toEqual(["a"]);
+
+    apiService.get.mockImplementationOnce(response);
+    await list.load();
+
+    expect(names(list)).toEqual([]);
+    expect(list.total.value).toBe(0);
+  });
+
   it("volta uma pagina ao remover o unico item dela", async () => {
     apiService.get.mockResolvedValue(pageOf(["a"], { page: 3, total: 21 }));
     const list = setup();
@@ -179,6 +194,51 @@ describe("usePaginatedList", () => {
     await list.reloadAfterRemoval();
 
     expect(lastQuery().page).toBe("3");
+  });
+
+  describe("filtros extras", () => {
+    const setupFilters = (validateFilters) => {
+      const filters = reactive({ clientId: null, startDate: "" });
+      const list = setup({ getFilters: () => ({ ...filters }), validateFilters });
+      return { filters, list };
+    };
+
+    it("envia so os filtros preenchidos e volta para a primeira pagina", async () => {
+      const { filters, list } = setupFilters();
+      await list.handlePageChange({ page: 2, rows: 10 });
+      expect(lastQuery()).not.toHaveProperty("clientId");
+
+      filters.clientId = "c1";
+      await nextTick();
+
+      expect(apiService.get).toHaveBeenCalledTimes(2);
+      expect(lastQuery()).toMatchObject({ page: "1", clientId: "c1" });
+      expect(lastQuery()).not.toHaveProperty("startDate");
+    });
+
+    it("com filtro invalido, mostra o erro sem requisitar e ignora a resposta pendente", async () => {
+      const pending = deferred();
+      apiService.get.mockReturnValueOnce(pending.promise);
+      const { filters, list } = setupFilters(() =>
+        filters.startDate === "ruim" ? "Periodo invalido." : null
+      );
+      const first = list.load();
+
+      filters.startDate = "ruim";
+      await nextTick();
+      pending.resolve(pageOf(["antigo"]));
+      await first;
+
+      expect(apiService.get).toHaveBeenCalledTimes(1);
+      expect(list.errorMessages.value).toEqual(["Periodo invalido."]);
+      expect(names(list)).toEqual([]);
+      expect(list.loading.value).toBe(false);
+
+      filters.startDate = "2026-03-05";
+      await nextTick();
+      expect(apiService.get).toHaveBeenCalledTimes(2);
+      expect(list.errorMessages.value).toEqual([]);
+    });
   });
 
   it("cancela a busca pendente ao sair da tela", async () => {

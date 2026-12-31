@@ -25,7 +25,7 @@
 | `src/components/*Page.vue`, `SignIn.vue`, `SignUp.vue`, `ChargeHistory.vue`, `DashBoard.vue` | Uma "página" por feature de negócio (Clientes, Produtos, Vendas, Faturas, Usuários, Dashboard, Login/Cadastro, Histórico). Cada uma é autocontida (fetch, validação, CRUD, layout). |
 | `src/components/GlobalLoading.vue` | Overlay de loading ligado ao contador do Vuex. |
 | `src/components/CustomPagination.vue`, `ClientCombo.vue`, `CurrencyInput.vue`, `Datepicker.vue` | **Não utilizados** em nenhuma tela atual (ver seção 6 — dívida técnica). |
-| `src/composables/usePaginatedList.js` | Listagem paginada da API: busca com debounce, ordenação, paginação, erros e descarte de respostas antigas. Usado por `Products.vue`, `ClientsPage.vue` e `UsersPage.vue`; as páginas com filtros extras ainda implementam isso localmente. |
+| `src/composables/usePaginatedList.js` | Listagem paginada da API: busca com debounce, ordenação, paginação, filtros extras, erros e descarte de respostas antigas. Usado por `Products.vue`, `ClientsPage.vue`, `UsersPage.vue` e `ChargeHistory.vue`; Vendas, Faturas e Auditoria ainda implementam isso localmente. |
 | `src/composables/useDisplay.js` | Composable de breakpoint (`mobile`, `smAndDown`, `mdAndUp`) baseado em `window.innerWidth`. |
 | `src/plugins/vuetify.js` | Shim que expõe `$vuetify.display` via `globalProperties` — não é o pacote Vuetify real (não está em `package.json`). Resquício de uma migração. |
 | `src/directives/maska.js` | Diretiva customizada `v-maska` para máscara de telefone (não é o pacote `vue-the-mask`, embora `vue-the-mask` também esteja registrado globalmente em `main.js`). |
@@ -141,7 +141,7 @@ Regras de dependência observadas:
 
 ### `normalizeMessages` e helpers de formatação duplicados por arquivo
 
-**Encontrado em:** `src/components/SalesPage.vue`, `Billings.vue`, `UsersPage.vue`, `ChargeHistory.vue`, `AuditLogs.vue`, `SignIn.vue`, `SignUp.vue` (`normalizeMessages`); quase todas as páginas (`currency`/`getInitials`)
+**Encontrado em:** `src/components/SalesPage.vue`, `Billings.vue`, `UsersPage.vue`, `AuditLogs.vue`, `SignIn.vue`, `SignUp.vue` (`normalizeMessages`); quase todas as páginas (`currency`/`getInitials`)
 
 **Problema:** Cada página redefine sua própria função `normalizeMessages`/`normalizeApiMessages` e sua própria função `currency`/`getInitials`, com pequenas variações de assinatura, em vez de reutilizar uma implementação de `src/utils/`.
 
@@ -166,7 +166,7 @@ Fluxo de referência: uma nova tela de CRUD administrativo (padrão de `ClientsP
 3. Adicione `Dialog`s conforme a necessidade: formulário de criar/editar, detalhes (somente leitura), confirmação de exclusão — todos com `Message` de erro local e `dialog-actions` alinhado à direita.
 4. No `<script setup>`, importe apenas os componentes PrimeVue usados individualmente, `apiService` de `../services/apiService`, e helpers de `../utils/` conforme necessário.
 5. Modele o estado com `ref`/`reactive` seguindo a nomenclatura já usada (`loading`, `saving`, `deleting`, `show*Dialog`, `current*`, `*FormErrors`, `pagination`/`currentPage`+`pageSize`+`totalRecords`, `sortField`, `sortOrder`, `searchQuery`).
-6. Para a listagem, use `usePaginatedList` (referência: `Products.vue`), que já cobre a busca do passo 9. Se a tela precisar de algo que ele não oferece, como filtros extras, implemente `fetch<Feature>()` seguindo o padrão try/catch/finally da seção 4 (Erros), montando `URLSearchParams` com os parâmetros que o endpoint real espera (confirme `sortBy` vs `orderBy` com o backend).
+6. Para a listagem, use `usePaginatedList` (referência: `Products.vue`; com filtros extras, `ChargeHistory.vue`), que já cobre a busca e os filtros do passo 9. Se a tela precisar de algo que ele não oferece, implemente `fetch<Feature>()` seguindo o padrão try/catch/finally da seção 4 (Erros), montando `URLSearchParams` com os parâmetros que o endpoint real espera (confirme `sortBy` vs `orderBy` com o backend).
 7. Implemente `validate<Feature>Form()` local, populando um `reactive` de erros e retornando `boolean` — sem lib de validação externa.
 8. Implemente `save`, `delete` (e ações específicas de domínio, ex. "pagar fatura") chamando `apiService.<verbo>` e recarregando a listagem (`fetch<Feature>()`) após sucesso; ajuste `currentPage`/`pagination.page` ao excluir o último item de uma página.
 9. Adicione um `watch(searchQuery, ...)` com debounce de 400ms resetando para a página 1, e `watch` adicional para filtros extras, se houver.
