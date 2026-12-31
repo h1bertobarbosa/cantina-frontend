@@ -4,6 +4,9 @@ module.exports = {
     node: true,
     "vue/setup-compiler-macros": true, // <-- Importante para defineProps/defineEmits
   },
+  globals: {
+    defineOptions: "readonly", // macro do Vue 3.3+, desconhecida pelo eslint-plugin-vue 8
+  },
   extends: [
     "plugin:vue/vue3-recommended", // Ou vue3-essential, vue3-strongly-recommended
     "eslint:recommended",
@@ -15,9 +18,5 @@ module.exports = {
     ecmaVersion: 2021, // Ou mais recente
     sourceType: "module",
   },
-  rules: {
-    // Suas regras personalizadas aqui...
-    "no-undef": "off", // Você pode desativar temporariamente se as configs acima não funcionarem de imediato
-    // Mas o ideal é a configuração do plugin vue resolver isso.
-  },
+  rules: {},
 };

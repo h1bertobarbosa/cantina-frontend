@@ -6,7 +6,7 @@
 * **Runtime:** SPA client-side, Vue CLI 5 (`@vue/cli-service`) + webpack.
 * **Frameworks principais:** Vue 3 (Composition API), Vue Router 4, Vuex 4, PrimeVue 4 (`@primeuix/themes` preset Aura) + PrimeIcons.
 * **Persistência:** nenhuma local — toda a persistência é remota via API REST consumida por `fetch` (`src/services/apiService.js`). Autenticação por JWT em `localStorage` (`accessToken`).
-* **Testes:** **Não determinado com confiança a partir do repositório atual.** Não há framework de teste configurado em `package.json`, nem diretório `tests/`.
+* **Testes:** Vitest + jsdom, em `tests/unit/` (ver seção 8).
 * **Arquitetura:** monólito frontend simples, "page component" por feature — não segue Clean Architecture/MVC formal. Cada tela em `src/components/*Page.vue` (ou equivalente) contém template, estado, chamadas de API e estilos no mesmo arquivo (Single-File Component). Não há camada de "service"/"repository" por entidade — todas as páginas chamam `apiService` diretamente com endpoints REST hardcoded inline.
 * Regras de negócio (validação de formulário, cálculo de totais, formatação, mapeamento de status/severidade) vivem dentro do `<script setup>` de cada componente de página. Não há camada de domínio separada.
 
@@ -171,15 +171,17 @@ Fluxo de referência: uma nova tela de CRUD administrativo (padrão de `ClientsP
 9. Adicione um `watch(searchQuery, ...)` com debounce de 400ms resetando para a página 1, e `watch` adicional para filtros extras, se houver.
 10. Registre a rota em `src/router/index.js` como filha de `/dashboard` (herda `requiresAuth`), e adicione a entrada correspondente em `navigationItems` e `pageContextMap` em `src/layouts/DashboardLayout.vue`.
 11. Escreva o `<style scoped>` reaproveitando as classes de bloco padrão (`page-header`, `card-toolbar`, `field-block`, `field-label`, `field-error`, `details-grid`, `dialog-actions`, `empty-state`, media query `@media (max-width: 959px)`) e as variáveis `--app-*` — não hardcode cores/raios.
-12. Antes de concluir, rode `npm run lint` (não há `typecheck`/testes configurados — ver seção 8) e valide manualmente a tela no navegador (`npm run serve`), conferindo o checklist de `LAYOUT_RULES.md`.
+12. Antes de concluir, rode `npm run lint` e `npm test` (não há `typecheck` configurado — ver seção 8) e valide manualmente a tela no navegador (`npm run serve`), conferindo o checklist de `LAYOUT_RULES.md`.
 
 Não há fluxos alternativos relevantes (worker/job/CLI) neste repositório — é uma SPA puramente client-side consumindo uma API REST externa.
 
 ## 8. Estratégia de Testes
 
-**Não determinado com confiança a partir do repositório atual.** Não há framework de teste (Jest, Vitest, Cypress, etc.) configurado em `package.json`, nem diretório `tests/` ou arquivos `*.spec.js`/`*.test.js` no repositório. Não introduza uma suíte de testes nova sem alinhar antes com o time, já que isso mudaria a stack do projeto.
+Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader` e `formatDate`; componentes `.vue` ainda não têm testes nem o plugin necessário para carregá-los no Vitest.
 
-Validação manual de funcionalidades hoje é feita rodando `npm run serve` e testando no navegador contra um backend real (`VUE_APP_BACKEND_BASE_URL`).
+O workflow `.github/workflows/ci.yml` roda lint, testes e build apenas em PRs (ao abrir e a cada push neles), não no merge. O `deploy.yml` repete essas verificações antes de publicar uma tag.
+
+As telas continuam sendo validadas manualmente com `npm run serve`, no navegador, contra um backend real (`VUE_APP_BACKEND_BASE_URL`).
 
 ## 9. Comandos Úteis
 
@@ -195,9 +197,12 @@ npm run build
 
 # lint (com correção automática, via vue-cli-service lint)
 npm run lint
+
+# testes unitários
+npm test
 ```
 
-Não há comandos de `test`, `typecheck` ou `format` definidos em `package.json` — não invente.
+Não há comandos de `typecheck` ou `format` definidos em `package.json` — não invente.
 
 ## 10. Checklist antes de concluir uma alteração
 
@@ -207,7 +212,7 @@ Não há comandos de `test`, `typecheck` ou `format` definidos em `package.json`
 * [ ] Erros de API são tratados com `try/catch/finally`, normalizados e exibidos via `<Message severity="error">`.
 * [ ] Estilo novo usa as variáveis `--app-*` de `src/assets/dashboard-theme.css` e segue `LAYOUT_RULES.md`.
 * [ ] Rotas novas estão sob `/dashboard` com `requiresAuth` (quando aplicável) e `navigationItems`/`pageContextMap` de `DashboardLayout.vue` foram atualizados juntos.
-* [ ] `npm run lint` passa sem novos erros.
+* [ ] `npm run lint` e `npm test` passam sem novos erros.
 * [ ] A tela foi validada manualmente no navegador (`npm run serve`) contra um backend real, cobrindo o caminho principal e ao menos um caso de erro.
 * [ ] Nenhuma mudança não relacionada foi introduzida.
 
@@ -217,6 +222,6 @@ Não há comandos de `test`, `typecheck` ou `format` definidos em `package.json`
 * `src/plugins/vuetify.js` é um shim, não o pacote Vuetify — qualquer expectativa de API real do Vuetify (temas, diretivas, etc.) não se aplica aqui.
 * `src/components/SignIn.vue` e `SignUp.vue` ainda usam Options API — trate como candidatos a migração oportunista, não como padrão a seguir.
 * Nomes de parâmetros de query (`sortBy` vs `orderBy`) variam por endpoint — sempre confira o contrato real do backend antes de assumir um nome.
-* Não há suíte de testes automatizados nem typecheck — qualquer alteração depende de validação manual cuidadosa no navegador.
+* Os testes automatizados não cobrem componentes e não há typecheck — qualquer alteração de tela depende de validação manual cuidadosa no navegador.
 * `package.json` ainda lista `bootstrap` como dependência apesar de o import estar comentado em `main.js` — não reative sem necessidade explícita.
 * O guard de autenticação do router (`router/index.js`) só verifica a *presença* do token em `localStorage`, não sua validade/expiração — decodificação e tratamento de token expirado/inválido ficam a cargo de cada componente (`DashboardLayout.vue`, `UsersPage.vue` usam `jwt-decode` individualmente).
