@@ -5,7 +5,9 @@ module.exports = {
     "vue/setup-compiler-macros": true, // <-- Importante para defineProps/defineEmits
   },
   globals: {
-    defineOptions: "readonly", // macro do Vue 3.3+, desconhecida pelo eslint-plugin-vue 8
+    // macros do Vue 3.3+, desconhecidas pelo eslint-plugin-vue 8
+    defineModel: "readonly",
+    defineOptions: "readonly",
   },
   extends: [
     "plugin:vue/vue3-recommended", // Ou vue3-essential, vue3-strongly-recommended
