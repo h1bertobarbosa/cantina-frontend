@@ -11,7 +11,14 @@ const getTokenUser = () => {
   }
 
   try {
-    return jwtDecode(accessToken);
+    const user = jwtDecode(accessToken);
+
+    if (user.exp && user.exp * 1000 <= Date.now()) {
+      localStorage.removeItem("accessToken");
+      return null;
+    }
+
+    return user;
   } catch (error) {
     localStorage.removeItem("accessToken");
     return null;
