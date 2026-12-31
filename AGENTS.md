@@ -179,7 +179,7 @@ Não há fluxos alternativos relevantes (worker/job/CLI) neste repositório — 
 
 Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader` e `formatDate`; componentes `.vue` ainda não têm testes nem o plugin necessário para carregá-los no Vitest.
 
-O workflow `.github/workflows/ci.yml` roda lint, testes e build em PRs e pushes na `master`. O `deploy.yml` repete essas verificações antes de publicar uma tag.
+O workflow `.github/workflows/ci.yml` roda lint, testes e build apenas em PRs (ao abrir e a cada push neles), não no merge. O `deploy.yml` repete essas verificações antes de publicar uma tag.
 
 As telas continuam sendo validadas manualmente com `npm run serve`, no navegador, contra um backend real (`VUE_APP_BACKEND_BASE_URL`).
 
