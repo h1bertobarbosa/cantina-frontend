@@ -206,9 +206,9 @@
         </DataTable>
 
         <Paginator
-          v-if="pagination.total > 0"
-          :rows="pagination.perPage"
-          :total-records="pagination.total"
+          v-if="total > 0"
+          :rows="perPage"
+          :total-records="total"
           :first="firstRecordIndex"
           :rows-per-page-options="[10, 20, 50]"
           template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
@@ -544,7 +544,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import Avatar from 'primevue/avatar';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -560,13 +560,12 @@ import Message from 'primevue/message';
 import Paginator from 'primevue/paginator';
 import Select from 'primevue/select';
 import Tag from 'primevue/tag';
+import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
 import { formatDate, startOfLocalDay } from '../utils/formatDate';
 
-const loading = ref(false);
 const saving = ref(false);
 const deleting = ref(false);
-const sales = ref([]);
 const products = ref([]);
 const clients = ref([]);
 const showSaleDialog = ref(false);
@@ -574,21 +573,36 @@ const showDetailsDialog = ref(false);
 const showDeleteConfirmDialog = ref(false);
 const saleToDeleteId = ref(null);
 const saleToView = ref({});
-const errorMessages = ref([]);
 const modalErrorMessages = ref([]);
-const searchQuery = ref('');
-const sortField = ref('created_at');
-const sortOrder = ref(-1);
-
-const pagination = reactive({
-  page: 1,
-  perPage: 10,
-  total: 0,
-});
 
 const filters = reactive({
   clientId: null,
   purchasedAt: '',
+});
+
+const {
+  items: sales,
+  loading,
+  errorMessages,
+  searchQuery,
+  perPage,
+  total,
+  sortField,
+  sortOrder,
+  firstRecordIndex,
+  load: fetchSales,
+  reloadAfterRemoval,
+  handlePageChange,
+  handleSort,
+} = usePaginatedList('/sales', {
+  sortParam: 'orderBy',
+  defaultSortField: 'created_at',
+  defaultSortOrder: -1,
+  errorMessage: 'Nao foi possivel buscar as vendas.',
+  getFilters: () => ({
+    clientId: filters.clientId,
+    purchasedAt: filters.purchasedAt && startOfLocalDay(filters.purchasedAt),
+  }),
 });
 
 const paymentMethods = [
@@ -625,8 +639,6 @@ const formErrors = reactive({
   paymentMethod: '',
   buyDate: '',
 });
-
-const firstRecordIndex = computed(() => (pagination.page - 1) * pagination.perPage);
 
 const saleTotalAmount = computed(() => currentSale.items.reduce(
   (sum, item) => sum + (Number(item.price) * Number(item.quantity)),
@@ -709,73 +721,6 @@ const getPaymentMethodSeverity = (methodValue) => {
       return 'warn';
     default:
       return 'secondary';
-  }
-};
-
-const getOrderDir = () => (sortOrder.value === 1 ? 'asc' : 'desc');
-
-const buildSalesQuery = () => {
-  const params = new URLSearchParams({
-    page: String(pagination.page),
-    perPage: String(pagination.perPage),
-    orderBy: sortField.value,
-    orderDir: getOrderDir(),
-  });
-
-  if (searchQuery.value) {
-    params.append('search', searchQuery.value);
-  }
-
-  if (filters.clientId) {
-    params.append('clientId', filters.clientId);
-  }
-
-  if (filters.purchasedAt) {
-    params.append('purchasedAt', startOfLocalDay(filters.purchasedAt));
-  }
-
-  return params.toString();
-};
-
-// so a resposta da ultima busca pode atualizar a lista
-let latestRequest = 0;
-const fetchSales = async () => {
-  const request = ++latestRequest;
-  loading.value = true;
-  errorMessages.value = [];
-
-  try {
-    const response = await apiService.get(`/sales?${buildSalesQuery()}`);
-    const data = await response.json();
-
-    if (request !== latestRequest) {
-      return;
-    }
-
-    if (!response.ok) {
-      sales.value = [];
-      pagination.total = 0;
-      errorMessages.value = normalizeMessages(data, 'Erro ao buscar vendas.');
-      throw new Error(errorMessages.value[0]);
-    }
-
-    sales.value = data.data || [];
-    pagination.page = Number(data.meta?.page || pagination.page);
-    pagination.perPage = Number(data.meta?.perPage || pagination.perPage);
-    pagination.total = Number(data.meta?.total || 0);
-  } catch (error) {
-    if (request !== latestRequest) {
-      return;
-    }
-
-    console.error('Fetch Sales Error:', error);
-    if (!errorMessages.value.length) {
-      errorMessages.value = ['Ocorreu um erro inesperado ao buscar as vendas.'];
-    }
-  } finally {
-    if (request === latestRequest) {
-      loading.value = false;
-    }
   }
 };
 
@@ -953,11 +898,7 @@ const executeDelete = async () => {
 
     closeDeleteConfirmDialog();
 
-    if (sales.value.length === 1 && pagination.page > 1) {
-      pagination.page -= 1;
-    }
-
-    await fetchSales();
+    await reloadAfterRemoval();
   } catch (error) {
     console.error('Delete Sale Error:', error);
     if (!errorMessages.value.length) {
@@ -985,36 +926,6 @@ const closeDeleteConfirmDialog = () => {
   showDeleteConfirmDialog.value = false;
   saleToDeleteId.value = null;
 };
-
-const handlePageChange = (event) => {
-  pagination.page = event.page + 1;
-  pagination.perPage = event.rows;
-  fetchSales();
-};
-
-const handleSort = (event) => {
-  sortField.value = event.sortField || 'created_at';
-  sortOrder.value = event.sortOrder || -1;
-  pagination.page = 1;
-  fetchSales();
-};
-
-let searchDebounce = null;
-watch(searchQuery, () => {
-  clearTimeout(searchDebounce);
-  searchDebounce = setTimeout(() => {
-    pagination.page = 1;
-    fetchSales();
-  }, 400);
-});
-
-watch(
-  () => [filters.clientId, filters.purchasedAt],
-  () => {
-    pagination.page = 1;
-    fetchSales();
-  },
-);
 
 onMounted(() => {
   fetchSales();
