@@ -171,7 +171,9 @@ Não há fluxos alternativos relevantes (worker/job/CLI) neste repositório — 
 
 ## 8. Estratégia de Testes
 
-Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader`, `billingDisplay`, `currency`, `currencyInput`, `formatDate`, `getInitials`, `normalizeMessages` e `usePaginatedList`; componentes `.vue` ainda não têm testes nem o plugin necessário para carregá-los no Vitest.
+Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader`, `billingDisplay`, `currency`, `currencyInput`, `formatDate`, `getInitials`, `normalizeMessages`, `usePaginatedList` e, em `tests/unit/billings/`, os diálogos `BillingPayDialog` e `BillingManagementDialog` (com `BillingEntryForm`, `BillingReversalDialog` e `OverpaymentConfirm`).
+
+Testes de componente usam `@vue/test-utils`, com `apiService` simulado. Monte os diálogos com `openDialog`, de `tests/unit/billings/helpers.js`, e verifique o que o usuário vê, as chamadas à API e os eventos emitidos.
 
 O workflow `.github/workflows/ci.yml` roda lint, testes e build apenas em PRs (ao abrir e a cada push neles), não no merge. O `deploy.yml` repete essas verificações antes de publicar uma tag.
 
@@ -214,5 +216,5 @@ Não há comandos de `typecheck` ou `format` definidos em `package.json` — nã
 
 * `src/components/SignIn.vue` e `SignUp.vue` ainda usam Options API — trate como candidatos a migração oportunista, não como padrão a seguir.
 * Nomes de parâmetros de query (`sortBy` vs `orderBy`) variam por endpoint — sempre confira o contrato real do backend antes de assumir um nome.
-* Os testes automatizados não cobrem componentes e não há typecheck — qualquer alteração de tela depende de validação manual cuidadosa no navegador.
+* Os testes automatizados cobrem só parte dos diálogos de Faturas, nenhuma página, e não há typecheck — qualquer alteração de tela depende de validação manual cuidadosa no navegador.
 * O guard de autenticação do router (`router/index.js`) só verifica a *presença* do token em `localStorage`, não sua validade/expiração — decodificação e tratamento de token expirado/inválido ficam a cargo de cada componente (`DashboardLayout.vue`, `UsersPage.vue` usam `jwt-decode` individualmente).
