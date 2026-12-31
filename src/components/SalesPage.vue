@@ -146,8 +146,9 @@
                   :severity="getPaymentMethodSeverity(data.paymentMethod)"
                 />
                 <Tag
-                  v-if="getReversalLabel(data)"
-                  :value="getReversalLabel(data)"
+                  v-for="label in getEntryLabels(data)"
+                  :key="label"
+                  :value="label"
                   severity="secondary"
                 />
               </div>
@@ -496,12 +497,14 @@
           <strong>{{ saleToView.description || 'N/A' }}</strong>
         </div>
         <div
-          v-if="getReversalLabel(saleToView)"
+          v-if="getEntryLabels(saleToView).length"
           class="details-item"
         >
           <span class="details-item__label">Situacao</span>
           <Tag
-            :value="getReversalLabel(saleToView)"
+            v-for="label in getEntryLabels(saleToView)"
+            :key="label"
+            :value="label"
             severity="secondary"
           />
         </div>
@@ -716,10 +719,12 @@ const getInitials = (value) => (
     .join('') || 'VD'
 );
 
-const getReversalLabel = (sale) => {
-  if (sale.isReversal) return 'Estorno';
-  return sale.isReversed ? 'Estornado' : '';
-};
+// Venda comum nao tem etiqueta
+const getEntryLabels = (sale) => [
+  sale.isPayment && 'Pagamento',
+  sale.isReversal && 'Estorno',
+  sale.isReversed && 'Estornado',
+].filter(Boolean);
 
 // O estorno chega com valor positivo, mas desfaz o lancamento original
 const getSignedAmount = (sale) => (sale.isReversal ? -Number(sale.amount) : sale.amount);
