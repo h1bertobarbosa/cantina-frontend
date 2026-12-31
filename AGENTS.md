@@ -42,7 +42,7 @@
 | `src/assets/dashboard-theme.css` | Fonte única de verdade para variáveis visuais globais (`--app-*`) e overrides de componentes PrimeVue. |
 | `src/theme/preset.js` | Tema do PrimeVue: Aura com o azul do sistema e os raios de `dashboard-theme.css`. O CSS do PrimeVue fica em uma camada (`cssLayer`), então o CSS do projeto sempre vence. |
 | `LAYOUT_RULES.md` | Regras de UI/UX obrigatórias para qualquer tela nova ou refatorada — leia antes de mexer em layout. |
-| `docker/` | `Dockerfile` + `nginx.conf` para build de produção servido via Nginx. `GET /healthcheck` responde o status e a tag publicada, sem login. |
+| `docker/` | `Dockerfile` + `nginx.conf` para build de produção servido via Nginx. `GET /healthcheck` responde o status e a tag publicada, sem login. O build copia só os arquivos listados no `Dockerfile`: arquivo novo necessário ao build precisa entrar ali. |
 
 ## 3. Fluxo Arquitetural
 
