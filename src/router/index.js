@@ -93,18 +93,18 @@ const router = createRouter({
   linkActiveClass: "active",
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
   const requiresAudit = to.matched.some((record) => record.meta.requiresAudit);
   const user = requiresAuth ? getTokenUser() : null;
 
   if (requiresAuth && !user) {
     // Se a rota requer autenticação e o usuário não está logado
-    next("/signin");
-  } else if (requiresAudit && user?.email !== auditAllowedEmail) {
-    next("/dashboard");
-  } else {
-    next();
+    return "/signin";
+  }
+
+  if (requiresAudit && user?.email !== auditAllowedEmail) {
+    return "/dashboard";
   }
 });
 
