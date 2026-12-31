@@ -23,7 +23,7 @@
 | `src/helper/authHeader.js` | Monta header `Authorization: Bearer <token>` a partir do `localStorage`. |
 | `src/layouts/DashboardLayout.vue` | Layout autenticado: sidebar, drawer mobile, toolbar, navegação e logout. Envolve todas as rotas `/dashboard/*`. |
 | `src/components/*Page.vue`, `SignIn.vue`, `SignUp.vue`, `ChargeHistory.vue`, `DashBoard.vue` | Uma "página" por feature de negócio (Clientes, Produtos, Vendas, Faturas, Usuários, Dashboard, Login/Cadastro, Histórico). Cada uma é autocontida (fetch, validação, CRUD, layout). |
-| `src/components/billings/` | Diálogos extraídos de `Billings.vue` (Detalhes, Itens, Resumo, Pagar, Excluir e Cobrança manual). Cada um usa `v-model:visible`, recebe os dados por props e cuida do próprio carregamento, formulário e erros. Os que gravam emitem um evento (`paid`, `deleted`, `saved`) para a página recarregar a lista. |
+| `src/components/billings/` | Diálogos de `Billings.vue`. Cada um usa `v-model:visible`, recebe os dados por props e cuida do próprio carregamento, formulário e erros. Os que gravam emitem um evento (ex.: `paid`, `deleted`, `created`) para a página recarregar a lista. `BillingManagementDialog` é dono do extrato e usa `BillingEntryForm` (crédito, débito e venda) e `BillingReversalDialog`; depois de cada lançamento ou estorno ele recarrega o extrato e, se falhar, bloqueia novos lançamentos. |
 | `src/components/GlobalLoading.vue` | Overlay de loading ligado ao contador do Vuex. |
 | `src/components/CustomPagination.vue`, `ClientCombo.vue`, `CurrencyInput.vue`, `Datepicker.vue` | **Não utilizados** em nenhuma tela atual (ver seção 6 — dívida técnica). |
 | `src/composables/usePaginatedList.js` | Listagem paginada da API: busca com debounce, ordenação, paginação, filtros extras, erros e descarte de respostas antigas. Usado por todas as telas com listagem paginada. |
@@ -105,7 +105,7 @@ Regras de dependência observadas:
 * [ ] Toda chamada de API deve passar por `src/services/apiService.js`, nunca `fetch` direto no componente. Referência: `src/services/apiService.js`.
 * [ ] Toda cor, raio de borda, sombra ou fonte que já tenha uma variável `--app-*` equivalente deve usar a variável, não um valor hardcoded. Referência: `src/assets/dashboard-theme.css`, `LAYOUT_RULES.md`.
 * [ ] Siga `LAYOUT_RULES.md` para qualquer alteração visual — ele já documenta a maioria das regras de UI atuais e tem prioridade quando houver dúvida de estilo.
-* [ ] Erros de API devem ser normalizados com uma função local `normalizeMessages` (ou equivalente) e exibidos via `<Message severity="error">`, nunca `alert()`/erro silencioso. Referência: `src/components/Billings.vue`.
+* [ ] Erros de API devem ser normalizados com uma função local `normalizeMessages` (ou equivalente) e exibidos via `<Message severity="error">`, nunca `alert()`/erro silencioso. Referência: `src/components/billings/BillingPayDialog.vue`.
 * [ ] Componentes PrimeVue devem ser importados individualmente por arquivo (`import X from 'primevue/x'`), nunca registrados globalmente fora de `main.js`.
 * [ ] Rotas autenticadas devem ficar sob `/dashboard` (filhas de `DashboardLayout.vue`) com `meta: { requiresAuth: true }` herdado do pai. Referência: `src/router/index.js`.
 * [ ] Ao adicionar item de navegação, atualize `navigationItems` **e** `pageContextMap` em `src/layouts/DashboardLayout.vue` juntos — eles são mantidos manualmente em paralelo e não há teste que garanta consistência entre os dois.
@@ -144,13 +144,13 @@ Regras de dependência observadas:
 
 ### `normalizeMessages` e helpers de formatação duplicados por arquivo
 
-**Encontrado em:** `src/components/SalesPage.vue`, `Billings.vue`, `UsersPage.vue`, `AuditLogs.vue`, `SignIn.vue`, `SignUp.vue` (`normalizeMessages`); quase todas as páginas (`currency`/`getInitials`)
+**Encontrado em:** `src/components/SalesPage.vue`, `UsersPage.vue`, `AuditLogs.vue`, `SignIn.vue`, `SignUp.vue` (`normalizeMessages`); quase todas as páginas (`currency`/`getInitials`)
 
 **Problema:** Cada página redefine sua própria função `normalizeMessages`/`normalizeApiMessages` e sua própria função `currency`/`getInitials`, com pequenas variações de assinatura, em vez de reutilizar uma implementação de `src/utils/`.
 
 **Faça em vez disso:** Este é o padrão real e dominante hoje — não centralize preventivamente numa refatoração isolada não solicitada. Se uma tarefa já exigir tocar em várias dessas páginas, é aceitável extrair `normalizeMessages`, `currency` e `getInitials` para `src/utils/`, mas isso deve ser uma decisão explícita da tarefa, não um efeito colateral.
 
-**Referência do padrão preferido (já centralizado):** `src/utils/formatDate.js` e `src/utils/normalizeMessages.js` (usado por `ClientsPage.vue` e `Products.vue`), reutilizados corretamente pelas páginas via import.
+**Referência do padrão preferido (já centralizado):** `src/utils/formatDate.js` e `src/utils/normalizeMessages.js` (usado por `ClientsPage.vue`, `Products.vue` e os diálogos de `src/components/billings/`), reutilizados corretamente pelas páginas via import.
 
 ### Query params de paginação/ordenação inconsistentes entre endpoints
 
