@@ -276,9 +276,9 @@
         </DataTable>
 
         <Paginator
-          v-if="pagination.total > 0"
-          :rows="pagination.perPage"
-          :total-records="pagination.total"
+          v-if="total > 0"
+          :rows="perPage"
+          :total-records="total"
           :first="firstRecordIndex"
           :rows-per-page-options="[10, 20, 50]"
           template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
@@ -1316,6 +1316,7 @@ import Select from 'primevue/select';
 import SelectButton from 'primevue/selectbutton';
 import Tag from 'primevue/tag';
 import Textarea from 'primevue/textarea';
+import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
 import { formatDate, formatDateHour, toInputDate } from '../utils/formatDate';
 
@@ -1557,14 +1558,12 @@ watch(managementAction, async (action) => {
   finally { loadingProducts.value = false; }
 });
 
-const loading = ref(false);
 const loadingItems = ref(false);
 const loadingReceipt = ref(false);
 const savingPay = ref(false);
 const deletingBilling = ref(false);
 const savingManualBilling = ref(false);
 
-const billings = ref([]);
 const clients = ref([]);
 const billingItems = ref([]);
 const receiptData = ref({ client: null, items: [] });
@@ -1579,7 +1578,6 @@ const showReceiptDialog = ref(false);
 const showDeleteDialog = ref(false);
 const showManualBillingDialog = ref(false);
 
-const errorMessages = ref([]);
 const itemsErrorMessages = ref([]);
 const receiptErrorMessages = ref([]);
 const deleteErrorMessages = ref([]);
@@ -1588,20 +1586,33 @@ const manualBillingErrors = ref([]);
 
 const deleteObservation = ref('');
 const deleteFormError = ref('');
-const searchQuery = ref('');
-const sortField = ref('created_at');
-const sortOrder = ref(-1);
-
-const pagination = reactive({
-  page: 1,
-  perPage: 10,
-  total: 0,
-});
 
 const filters = reactive({
   clientId: null,
   paymentMethod: null,
   status: null,
+});
+
+const {
+  items: billings,
+  loading,
+  errorMessages,
+  searchQuery,
+  perPage,
+  total,
+  sortField,
+  sortOrder,
+  firstRecordIndex,
+  load: fetchBillings,
+  reloadAfterRemoval,
+  handlePageChange,
+  handleSort,
+} = usePaginatedList('/billings', {
+  sortParam: 'orderBy',
+  defaultSortField: 'created_at',
+  defaultSortOrder: -1,
+  errorMessage: 'Nao foi possivel buscar as faturas.',
+  getFilters: () => ({ ...filters }),
 });
 
 const payForm = reactive({
@@ -1635,8 +1646,6 @@ function getTodayString() {
   const day = String(today.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
-
-const firstRecordIndex = computed(() => (pagination.page - 1) * pagination.perPage);
 
 const isCreditReceiptItem = (item) => item?.type === 'CREDIT';
 
@@ -1802,77 +1811,6 @@ const formatAmount = (amount, type) => {
 const isBillingPayable = (billing) => (
   ['open', 'partial'].includes(getBillingStatusKey(billing)) && Number(billing?.amount || 0) > 0
 );
-
-const getOrderDir = () => (sortOrder.value === 1 ? 'asc' : 'desc');
-
-const buildBillingsQuery = () => {
-  const params = new URLSearchParams({
-    page: String(pagination.page),
-    perPage: String(pagination.perPage),
-    orderBy: sortField.value,
-    orderDir: getOrderDir(),
-  });
-
-  if (searchQuery.value) {
-    params.append('search', searchQuery.value);
-  }
-
-  if (filters.clientId) {
-    params.append('clientId', filters.clientId);
-  }
-
-  if (filters.paymentMethod) {
-    params.append('paymentMethod', filters.paymentMethod);
-  }
-
-  if (filters.status) {
-    params.append('status', filters.status);
-  }
-
-  return params.toString();
-};
-
-// so a resposta da ultima busca pode atualizar a lista
-let latestRequest = 0;
-const fetchBillings = async () => {
-  const request = ++latestRequest;
-  loading.value = true;
-  errorMessages.value = [];
-
-  try {
-    const response = await apiService.get(`/billings?${buildBillingsQuery()}`);
-    const data = await response.json();
-
-    if (request !== latestRequest) {
-      return;
-    }
-
-    if (!response.ok) {
-      billings.value = [];
-      pagination.total = 0;
-      errorMessages.value = normalizeMessages(data, 'Erro ao buscar faturas.');
-      throw new Error(errorMessages.value[0]);
-    }
-
-    billings.value = data.data || [];
-    pagination.page = Number(data.meta?.page || pagination.page);
-    pagination.perPage = Number(data.meta?.perPage || pagination.perPage);
-    pagination.total = Number(data.meta?.total || 0);
-  } catch (error) {
-    if (request !== latestRequest) {
-      return;
-    }
-
-    console.error('Fetch Billings Error:', error);
-    if (!errorMessages.value.length) {
-      errorMessages.value = ['Ocorreu um erro inesperado ao buscar as faturas.'];
-    }
-  } finally {
-    if (request === latestRequest) {
-      loading.value = false;
-    }
-  }
-};
 
 const fetchClients = async () => {
   try {
@@ -2110,11 +2048,7 @@ const confirmDeleteBilling = async () => {
 
     closeDeleteDialog();
 
-    if (billings.value.length === 1 && pagination.page > 1) {
-      pagination.page -= 1;
-    }
-
-    await fetchBillings();
+    await reloadAfterRemoval();
   } catch (error) {
     console.error('Delete Billing Error:', error);
     if (!deleteErrorMessages.value.length) {
@@ -2207,36 +2141,6 @@ const saveManualBilling = async () => {
     savingManualBilling.value = false;
   }
 };
-
-const handlePageChange = (event) => {
-  pagination.page = event.page + 1;
-  pagination.perPage = event.rows;
-  fetchBillings();
-};
-
-const handleSort = (event) => {
-  sortField.value = event.sortField || 'created_at';
-  sortOrder.value = event.sortOrder || -1;
-  pagination.page = 1;
-  fetchBillings();
-};
-
-let searchDebounce = null;
-watch(searchQuery, () => {
-  clearTimeout(searchDebounce);
-  searchDebounce = setTimeout(() => {
-    pagination.page = 1;
-    fetchBillings();
-  }, 400);
-});
-
-watch(
-  () => [filters.clientId, filters.paymentMethod, filters.status],
-  () => {
-    pagination.page = 1;
-    fetchBillings();
-  },
-);
 
 onMounted(() => {
   fetchBillings();
