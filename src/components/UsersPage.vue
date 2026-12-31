@@ -87,7 +87,6 @@
                 />
                 <div>
                   <strong class="user-identity__name">{{ data.name }}</strong>
-                  <small class="user-identity__meta">ID {{ data.id }}</small>
                 </div>
               </div>
             </template>
@@ -888,10 +887,6 @@ onMounted(() => {
 
 .user-identity__name {
   display: block;
-}
-
-.user-identity__meta {
-  color: var(--app-text-muted);
 }
 
 .actions-column {

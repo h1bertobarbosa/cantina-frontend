@@ -147,7 +147,6 @@
                 />
                 <div>
                   <strong class="billing-client__name">{{ data.clientName }}</strong>
-                  <small class="billing-client__meta">ID {{ data.id }}</small>
                 </div>
               </div>
             </template>
@@ -587,10 +586,6 @@ onMounted(() => {
 
 .billing-client__name {
   display: block;
-}
-
-.billing-client__meta {
-  color: var(--app-text-muted);
 }
 
 .actions-column {

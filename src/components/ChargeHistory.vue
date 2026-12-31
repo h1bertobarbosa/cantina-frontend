@@ -125,7 +125,6 @@
                 />
                 <div>
                   <strong class="history-client__name">{{ data.client?.name || 'N/A' }}</strong>
-                  <small class="history-client__meta">ID {{ data.client?.id || 'N/A' }}</small>
                 </div>
               </div>
             </template>
@@ -349,10 +348,6 @@ onMounted(() => {
 
 .history-client__name {
   display: block;
-}
-
-.history-client__meta {
-  color: var(--app-text-muted);
 }
 
 .empty-state {

@@ -119,7 +119,6 @@
                 />
                 <div>
                   <strong class="sale-client__name">{{ data.clientName }}</strong>
-                  <small class="sale-client__meta">ID {{ data.id }}</small>
                 </div>
               </div>
             </template>
@@ -1061,10 +1060,6 @@ onMounted(() => {
 
 .sale-client__name {
   display: block;
-}
-
-.sale-client__meta {
-  color: var(--app-text-muted);
 }
 
 .actions-column {

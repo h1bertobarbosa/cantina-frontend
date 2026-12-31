@@ -87,7 +87,6 @@
                 />
                 <div>
                   <strong class="client-cell__name">{{ data.name }}</strong>
-                  <small class="client-cell__meta">ID {{ data.id }}</small>
                 </div>
               </div>
             </template>
@@ -281,6 +280,10 @@
       :breakpoints="{ '960px': '90vw' }"
     >
       <div class="details-grid">
+        <div class="details-item">
+          <span class="details-item__label">ID</span>
+          <strong>{{ currentClient.id || 'N/A' }}</strong>
+        </div>
         <div class="details-item">
           <span class="details-item__label">Nome</span>
           <strong>{{ currentClient.name || 'N/A' }}</strong>
@@ -952,10 +955,6 @@ fetchClients();
 
 .client-cell__name {
   display: block;
-}
-
-.client-cell__meta {
-  color: var(--app-text-muted);
 }
 
 .actions-column {

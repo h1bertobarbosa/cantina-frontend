@@ -87,7 +87,6 @@
                 />
                 <div>
                   <strong class="product-cell__name">{{ data.name }}</strong>
-                  <small class="product-cell__meta">ID {{ data.id }}</small>
                 </div>
               </div>
             </template>
@@ -606,10 +605,6 @@ onMounted(() => {
 
 .product-cell__name {
   display: block;
-}
-
-.product-cell__meta {
-  color: var(--app-text-muted);
 }
 
 .actions-column {
