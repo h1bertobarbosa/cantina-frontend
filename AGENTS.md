@@ -16,7 +16,7 @@
 | --- | --- |
 | `src/main.js` | Bootstrap da aplicação: registra Vuex, Router, PrimeVue (tema Aura), ToastService, VueTheMask, diretiva `v-maska` e CSS global. |
 | `src/App.vue` | Shell raiz: `GlobalLoading`, `Toast` global e `RouterView`. |
-| `src/router/index.js` | Definição de rotas e guard de autenticação (`requiresAuth`, checa `localStorage.accessToken`). |
+| `src/router/index.js` | Definição de rotas, guard de autenticação (`requiresAuth`, checa `localStorage.accessToken`), posição da rolagem e recarga da página quando o arquivo de uma tela não existe mais (aba aberta durante um deploy). |
 | `src/store/index.js` | Vuex — hoje só controla um contador global de loading (`isLoading`). |
 | `src/services/apiService.js` | Wrapper único de `fetch` (get/post/put/patch/delete) que injeta header de auth e dispara loading global. Ponto central de acesso à API. |
 | `src/helper/api.js` | Exporta `baseUrl` a partir de `process.env.VUE_APP_BACKEND_BASE_URL`. |
@@ -24,11 +24,13 @@
 | `src/layouts/DashboardLayout.vue` | Layout autenticado: sidebar, drawer mobile, toolbar, navegação e logout. Envolve todas as rotas `/dashboard/*`. |
 | `src/components/*Page.vue`, `SignIn.vue`, `SignUp.vue`, `ChargeHistory.vue`, `DashBoard.vue` | Uma "página" por feature de negócio (Clientes, Produtos, Vendas, Faturas, Usuários, Dashboard, Login/Cadastro, Histórico). Cada uma é autocontida (fetch, validação, CRUD, layout). |
 | `src/components/billings/` | Diálogos de `Billings.vue`. Cada um usa `v-model:visible`, recebe os dados por props e cuida do próprio carregamento, formulário e erros. Os que gravam emitem um evento (ex.: `paid`, `deleted`, `created`) para a página recarregar a lista. `BillingManagementDialog` é dono do extrato e usa `BillingEntryForm` (crédito, débito e venda) e `BillingReversalDialog`; depois de cada lançamento ou estorno ele recarrega o extrato e, se falhar, bloqueia novos lançamentos. `OverpaymentConfirm` pede confirmação quando um pagamento ou crédito passa do saldo. |
+| `src/components/NotFoundPage.vue` | Página não encontrada, para qualquer endereço sem rota. |
 | `src/components/GlobalLoading.vue` | Overlay de loading ligado ao contador do Vuex. |
 | `src/composables/usePaginatedList.js` | Listagem paginada da API: busca com debounce, ordenação, paginação, filtros extras, erros e descarte de respostas antigas. Usado por todas as telas com listagem paginada. |
 | `src/directives/maska.js` | Diretiva customizada `v-maska` para máscara de telefone (não é o pacote `vue-the-mask`, embora `vue-the-mask` também esteja registrado globalmente em `main.js`). |
 | `src/utils/formatDate.js` | `formatDate` (dd/mm/yyyy), `formatDateHour` (dd/mm/yyyy HH:mm, locale pt-BR) e `formatDateTimeLabel` (data e hora com texto alternativo para valor vazio ou inválido). |
 | `src/utils/currency.js` | `currency`: valor em reais, com `R$ 0,00` para valor vazio ou inválido. |
+| `src/utils/openPage.js` | `openPage(url)`: carrega a página do zero, fora do router. |
 | `src/utils/getInitials.js` | `getInitials(value, fallback)`: iniciais do avatar das listas. |
 | `src/utils/normalizeMessages.js` | `normalizeMessages(error, fallback)`: transforma um erro ou o corpo da resposta em lista de mensagens. |
 | `src/utils/currencyInput.js` | `handleCurrencyDecimalKey`: aceita ponto como vírgula decimal nos `InputNumber` de moeda. |

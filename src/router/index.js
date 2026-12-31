@@ -1,5 +1,6 @@
-import { createWebHistory, createRouter } from "vue-router";
+import { createWebHistory, createRouter, START_LOCATION } from "vue-router";
 import { jwtDecode } from "jwt-decode";
+import { openPage } from "../utils/openPage";
 
 const auditAllowedEmail = "humberto.obarbosa@gmail.com";
 
@@ -85,12 +86,38 @@ const routes = [
       },
     ],
   },
+  {
+    path: "/:pathMatch(.*)*",
+    component: () => import("../components/NotFoundPage.vue"),
+  },
 ];
+
+// Mesmo espaco do scroll-margin-top das secoes da Ajuda
+const ANCHOR_OFFSET = 32;
+
+const scrollBehavior = (to, from, savedPosition) => {
+  if (savedPosition) return savedPosition;
+  if (to.hash) return { el: to.hash, top: ANCHOR_OFFSET };
+  if (to.path === from.path) return false;
+  return { top: 0 };
+};
 
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes: routes,
   linkActiveClass: "active",
+  scrollBehavior,
+});
+
+const isMissingFileError = (error) =>
+  error?.name === "ChunkLoadError" || error?.code === "CSS_CHUNK_LOAD_FAILED";
+
+// Depois de um deploy, os arquivos das telas mudam de nome e a aba aberta nao os encontra.
+// Na primeira navegacao a pagina acabou de carregar: recarregar de novo poderia nunca parar.
+router.onError((error, to, from) => {
+  if (isMissingFileError(error) && from !== START_LOCATION) {
+    openPage(router.resolve(to.fullPath).href);
+  }
 });
 
 router.beforeEach((to) => {
