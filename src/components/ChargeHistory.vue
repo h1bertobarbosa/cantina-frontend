@@ -6,10 +6,10 @@
           Financeiro
         </p>
         <h1 class="page-title">
-          Historico de lancamentos
+          Histórico de lançamentos
         </h1>
         <p class="page-subtitle">
-          Consulte as cobrancas manuais registradas por cliente, descricao, valor e data de ocorrencia.
+          Consulte as cobranças manuais registradas por cliente, descrição, valor e data de ocorrência.
         </p>
       </div>
     </header>
@@ -34,10 +34,10 @@
         <div class="card-toolbar">
           <div>
             <h2 class="card-title">
-              Filtros e historico
+              Filtros e histórico
             </h2>
             <p class="card-subtitle">
-              Refine a consulta por cliente, descricao e periodo de ocorrencia.
+              Refine a consulta por cliente, descrição e período de ocorrência.
             </p>
           </div>
         </div>
@@ -64,7 +64,7 @@
             <InputIcon class="pi pi-search" />
             <InputText
               v-model="searchQuery"
-              placeholder="Buscar por descricao"
+              placeholder="Buscar por descrição"
             />
           </IconField>
 
@@ -134,7 +134,7 @@
 
           <Column
             field="description"
-            header="Descricao"
+            header="Descrição"
             sortable
           />
 
@@ -150,7 +150,7 @@
 
           <Column
             field="created_at"
-            header="Data do lancamento"
+            header="Data do lançamento"
             sortable
             sort-field="created_at"
           >
@@ -216,11 +216,11 @@ const {
   sortParam: 'sortBy',
   defaultSortField: 'created_at',
   defaultSortOrder: -1,
-  errorMessage: 'Nao foi possivel buscar o historico.',
+  errorMessage: 'Não foi possível buscar o histórico.',
   getFilters: () => ({ ...filters }),
   validateFilters: () => (
     filters.startDate && filters.endDate && filters.startDate > filters.endDate
-      ? 'A data inicial nao pode ser maior que a data final.'
+      ? 'A data inicial não pode ser maior que a data final.'
       : null
   ),
 });

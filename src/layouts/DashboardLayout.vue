@@ -110,7 +110,7 @@
         <template #end>
           <div class="toolbar-user">
             <div class="toolbar-user__text">
-              <span class="toolbar-user__greeting">Ola, {{ userName }}</span>
+              <span class="toolbar-user__greeting">Olá, {{ userName }}</span>
               <small>{{ currentContext.description }}</small>
             </div>
 
@@ -163,8 +163,8 @@ const baseNavigationItems = [
   { label: 'Clientes', to: '/dashboard/clients', icon: 'pi-users' },
   { label: 'Vendas', to: '/dashboard/sales', icon: 'pi-shopping-cart' },
   { label: 'Faturas', to: '/dashboard/billings', icon: 'pi-file' },
-  { label: 'Usuarios', to: '/dashboard/users', icon: 'pi-id-card' },
-  { label: 'Historico', to: '/charge-history', icon: 'pi-history' },
+  { label: 'Usuários', to: '/dashboard/users', icon: 'pi-id-card' },
+  { label: 'Histórico', to: '/charge-history', icon: 'pi-history' },
   { label: 'Ajuda', to: '/docs', icon: 'pi-book' },
 ];
 
@@ -200,21 +200,21 @@ const navigationItems = computed(() => (
 const pageContextMap = [
   {
     match: (path) => path === '/dashboard' || path === '/',
-    eyebrow: 'Visao geral',
+    eyebrow: 'Visão geral',
     title: 'Dashboard',
-    description: 'Acompanhe os indicadores centrais da operacao.',
+    description: 'Acompanhe os indicadores centrais da operação.',
   },
   {
     match: (path) => path.startsWith('/dashboard/clients'),
     eyebrow: 'Relacionamento',
     title: 'Clientes',
-    description: 'Gerencie cadastros, busca, edicao e exclusao de clientes.',
+    description: 'Gerencie cadastros, busca, edição e exclusão de clientes.',
   },
   {
     match: (path) => path.startsWith('/dashboard/products'),
-    eyebrow: 'Catalogo',
+    eyebrow: 'Catálogo',
     title: 'Produtos',
-    description: 'Organize o catalogo da cantina.',
+    description: 'Organize o catálogo da cantina.',
   },
   {
     match: (path) => path.startsWith('/dashboard/sales'),
@@ -226,13 +226,13 @@ const pageContextMap = [
     match: (path) => path.startsWith('/dashboard/billings'),
     eyebrow: 'Financeiro',
     title: 'Faturas',
-    description: 'Acompanhe cobrancas e recebimentos.',
+    description: 'Acompanhe cobranças e recebimentos.',
   },
   {
     match: (path) => path.startsWith('/dashboard/users'),
     eyebrow: 'Acesso',
-    title: 'Usuarios',
-    description: 'Gerencie usuarios da conta.',
+    title: 'Usuários',
+    description: 'Gerencie usuários da conta.',
   },
   {
     match: (path) => path.startsWith('/dashboard/audit'),
@@ -243,13 +243,13 @@ const pageContextMap = [
   {
     match: (path) => path.startsWith('/charge-history'),
     eyebrow: 'Auditoria',
-    title: 'Historico de lancamentos',
+    title: 'Histórico de lançamentos',
     description: 'Consulte os registros recentes da conta.',
   },
   {
     match: (path) => path.startsWith('/docs'),
     eyebrow: 'Central de ajuda',
-    title: 'Documentacao',
+    title: 'Documentação',
     description: 'Consulte guias de uso da plataforma.',
   },
 ];
@@ -260,7 +260,7 @@ const currentContext = computed(() => {
 });
 
 const getUserName = () => {
-  return currentUser.value?.name || 'Usuario';
+  return currentUser.value?.name || 'Usuário';
 };
 
 const userName = computed(() => getUserName());

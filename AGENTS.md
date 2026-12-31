@@ -66,6 +66,10 @@ Regras de dependência observadas:
 * Todo CSS de página é `scoped` e usa exclusivamente as variáveis globais de `src/assets/dashboard-theme.css` (`--app-text`, `--app-text-muted`, `--app-border`, `--app-primary-soft`, `--app-primary-dark`, `--app-shadow`, `--app-card-radius`). Não hardcode cores/raios que já têm variável equivalente.
 * Cada página de listagem segue a mesma estrutura de blocos: `page-header` (eyebrow + título + subtítulo + ação primária) → `Message` de erro geral → `Card` com toolbar + busca → `DataTable` com paginação (`Paginator`) → `Dialog`s de criar/editar, detalhes e exclusão. Siga esta estrutura ao criar uma tela nova (também exigido por `LAYOUT_RULES.md`).
 
+### Textos da interface
+
+* Escreva em português, com acentos. Exceção: endereços de exemplo, como `usuario@email.com`.
+
 ### Imports e dependências
 
 * Import relativo (`../services/apiService`, `../utils/formatDate`) é o padrão dominante em quase todas as páginas.

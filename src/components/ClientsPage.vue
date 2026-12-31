@@ -70,7 +70,7 @@
           <template #empty>
             <div class="empty-state">
               <i class="pi pi-inbox" />
-              <span>Nenhuma informacao para ser exibida.</span>
+              <span>Nenhuma informação para ser exibida.</span>
             </div>
           </template>
 
@@ -116,7 +116,7 @@
           </Column>
 
           <Column
-            header="Acoes"
+            header="Ações"
             class="actions-column"
           >
             <template #body="{ data }">
@@ -299,12 +299,12 @@
           <strong>{{ formatDateTimeLabel(currentClient.createdAt) }}</strong>
         </div>
         <div class="details-item">
-          <span class="details-item__label">Ultima atualizacao</span>
+          <span class="details-item__label">Última atualização</span>
           <strong>{{ formatDateTimeLabel(currentClient.updatedAt) }}</strong>
         </div>
         <div class="details-item">
-          <span class="details-item__label">Responsavel financeiro</span>
-          <strong>{{ dependencyDetails.responsible?.name || 'Sem responsavel' }}</strong>
+          <span class="details-item__label">Responsável financeiro</span>
+          <strong>{{ dependencyDetails.responsible?.name || 'Sem responsável' }}</strong>
         </div>
         <div class="details-item">
           <span class="details-item__label">Dependentes</span>
@@ -450,12 +450,12 @@
     <Dialog
       v-model:visible="showRemoveDependencyDialog"
       modal
-      header="Remover dependencia"
+      header="Remover dependência"
       :style="{ width: '28rem' }"
       :breakpoints="{ '960px': '90vw' }"
     >
       <p class="delete-text">
-        Remover {{ dependentToRemove?.name }} dos dependentes de {{ dependencyClient.name }}? Compras e faturas anteriores permanecerao inalteradas.
+        Remover {{ dependentToRemove?.name }} dos dependentes de {{ dependencyClient.name }}? Compras e faturas anteriores permanecerão inalteradas.
       </p>
       <template #footer>
         <Button
@@ -476,12 +476,12 @@
     <Dialog
       v-model:visible="showDeleteConfirmDialog"
       modal
-      header="Confirmar exclusao"
+      header="Confirmar exclusão"
       :style="{ width: '28rem' }"
       :breakpoints="{ '960px': '90vw' }"
     >
       <p class="delete-text">
-        Tem certeza que deseja excluir este cliente? Esta acao nao pode ser desfeita.
+        Tem certeza que deseja excluir este cliente? Esta ação não pode ser desfeita.
       </p>
 
       <template #footer>
@@ -540,7 +540,7 @@ const {
 } = usePaginatedList('/clients', {
   sortParam: 'sortBy',
   defaultSortField: 'name',
-  errorMessage: 'Nao foi possivel buscar os clientes.',
+  errorMessage: 'Não foi possível buscar os clientes.',
 });
 
 const saving = ref(false);
@@ -611,20 +611,20 @@ const validateForm = () => {
   resetFormErrors();
 
   if (!currentClient.name) {
-    formErrors.name = 'Nome e obrigatorio.';
+    formErrors.name = 'Nome é obrigatório.';
   }
 
   const phoneDigits = (currentClient.phone || '').replace(/\D/g, '');
   if (!currentClient.phone) {
-    formErrors.phone = 'Telefone e obrigatorio.';
+    formErrors.phone = 'Telefone é obrigatório.';
   } else if (phoneDigits.length < 10) {
-    formErrors.phone = 'Telefone invalido.';
+    formErrors.phone = 'Telefone inválido.';
   }
 
   if (!currentClient.email) {
-    formErrors.email = 'E-mail e obrigatorio.';
+    formErrors.email = 'E-mail é obrigatório.';
   } else if (!validateEmail(currentClient.email)) {
-    formErrors.email = 'E-mail invalido.';
+    formErrors.email = 'E-mail inválido.';
   }
 
   return !formErrors.name && !formErrors.phone && !formErrors.email;
@@ -689,7 +689,7 @@ const loadDependencyDetails = async (clientId) => {
   const response = await apiService.get(`/clients/${clientId}/dependencies`);
   const data = await response.json();
   if (!response.ok) {
-    throw data.message || 'Erro ao buscar dependencias.';
+    throw data.message || 'Erro ao buscar dependências.';
   }
   Object.assign(dependencyDetails, {
     client: data.client || null,
@@ -709,7 +709,7 @@ const fetchDependencyCandidates = async () => {
     const response = await apiService.get(`/clients?${params.toString()}`);
     const data = await response.json();
     if (!response.ok) {
-      throw data.message || 'Erro ao buscar clientes disponiveis.';
+      throw data.message || 'Erro ao buscar clientes disponíveis.';
     }
     return data;
   };
@@ -732,7 +732,7 @@ const openViewClientDialog = async (client) => {
   try {
     await loadDependencyDetails(client.id);
   } catch (error) {
-    console.error('Erro ao buscar detalhes de dependencia:', error);
+    console.error('Erro ao buscar detalhes de dependência:', error);
     generalErrorMessages.value = normalizeMessages(error, 'Erro ao buscar detalhes do cliente.');
   }
 };
@@ -750,8 +750,8 @@ const openDependenciesDialog = async (client) => {
       fetchDependencyCandidates(),
     ]);
   } catch (error) {
-    console.error('Erro ao carregar dependencias:', error);
-    dependencyErrorMessages.value = normalizeMessages(error, 'Erro ao carregar dependencias.');
+    console.error('Erro ao carregar dependências:', error);
+    dependencyErrorMessages.value = normalizeMessages(error, 'Erro ao carregar dependências.');
   } finally {
     loadingDependencies.value = false;
   }

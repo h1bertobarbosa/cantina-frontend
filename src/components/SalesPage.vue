@@ -9,7 +9,7 @@
           Gerenciar vendas
         </h1>
         <p class="page-subtitle">
-          Consulte as transacoes registradas e cadastre novas vendas com rapidez.
+          Consulte as transações registradas e cadastre novas vendas com rapidez.
         </p>
       </div>
 
@@ -43,7 +43,7 @@
               Lista principal
             </h2>
             <p class="card-subtitle">
-              Filtre por cliente, data e texto para localizar transacoes.
+              Filtre por cliente, data e texto para localizar transações.
             </p>
           </div>
         </div>
@@ -53,7 +53,7 @@
             <InputIcon class="pi pi-search" />
             <InputText
               v-model="searchQuery"
-              placeholder="Buscar por cliente ou descricao"
+              placeholder="Buscar por cliente ou descrição"
             />
           </IconField>
 
@@ -101,7 +101,7 @@
           <template #empty>
             <div class="empty-state">
               <i class="pi pi-inbox" />
-              <span>Nenhuma informacao para ser exibida.</span>
+              <span>Nenhuma informação para ser exibida.</span>
             </div>
           </template>
 
@@ -128,7 +128,7 @@
 
           <Column
             field="description"
-            header="Descricao"
+            header="Descrição"
             sortable
           />
 
@@ -188,7 +188,7 @@
           </Column>
 
           <Column
-            header="Acoes"
+            header="Ações"
             class="actions-column"
           >
             <template #body="{ data }">
@@ -208,7 +208,7 @@
                     text
                     rounded
                     severity="danger"
-                    :aria-label="data.billingId ? `Excluir indisponivel. ${LINKED_SALE_MESSAGE}` : 'Excluir'"
+                    :aria-label="data.billingId ? `Excluir indisponível. ${LINKED_SALE_MESSAGE}` : 'Excluir'"
                     :disabled="Boolean(data.billingId)"
                     @click="openDeleteConfirmDialog(data.id)"
                   />
@@ -286,14 +286,14 @@
             <label
               class="field-label"
               for="sale-payment-method"
-            >Metodo de pagamento</label>
+            >Método de pagamento</label>
             <Select
               id="sale-payment-method"
               v-model="currentSale.paymentMethod"
               :options="paymentMethods"
               option-label="text"
               option-value="value"
-              placeholder="Selecione um metodo"
+              placeholder="Selecione um método"
               :invalid="Boolean(formErrors.paymentMethod)"
             />
             <small
@@ -395,7 +395,7 @@
             <template #empty>
               <div class="empty-state empty-state--small">
                 <i class="pi pi-list" />
-                <span>Nenhum item adicionado a venda.</span>
+                <span>Nenhum item adicionado à venda.</span>
               </div>
             </template>
 
@@ -411,7 +411,7 @@
 
             <Column
               field="price"
-              header="Preco unitario"
+              header="Preço unitário"
             >
               <template #body="{ data }">
                 {{ currency(data.price) }}
@@ -427,7 +427,7 @@
             </Column>
 
             <Column
-              header="Acoes"
+              header="Ações"
               class="actions-column actions-column--small"
             >
               <template #body="{ index }">
@@ -470,7 +470,7 @@
     <Dialog
       v-model:visible="showDetailsDialog"
       modal
-      header="Detalhes da transacao"
+      header="Detalhes da transação"
       :style="{ width: '34rem' }"
       :breakpoints="{ '960px': '90vw' }"
       @hide="closeDetailsDialog"
@@ -493,14 +493,14 @@
           <strong>{{ saleToView.clientName || 'N/A' }}</strong>
         </div>
         <div class="details-item">
-          <span class="details-item__label">Descricao</span>
+          <span class="details-item__label">Descrição</span>
           <strong>{{ saleToView.description || 'N/A' }}</strong>
         </div>
         <div
           v-if="getEntryLabels(saleToView).length"
           class="details-item"
         >
-          <span class="details-item__label">Situacao</span>
+          <span class="details-item__label">Situação</span>
           <Tag
             v-for="label in getEntryLabels(saleToView)"
             :key="label"
@@ -512,7 +512,7 @@
           v-if="!saleToView.isReversal"
           class="details-item"
         >
-          <span class="details-item__label">Metodo de pagamento</span>
+          <span class="details-item__label">Método de pagamento</span>
           <Tag
             :value="getPaymentMethodText(saleToView.paymentMethod)"
             :severity="getPaymentMethodSeverity(saleToView.paymentMethod)"
@@ -552,13 +552,13 @@
     <Dialog
       v-model:visible="showDeleteConfirmDialog"
       modal
-      header="Confirmar exclusao"
+      header="Confirmar exclusão"
       :style="{ width: '28rem' }"
       :breakpoints="{ '960px': '90vw' }"
       @hide="closeDeleteConfirmDialog"
     >
       <p class="delete-text">
-        Tem certeza que deseja excluir esta venda? Esta acao nao pode ser desfeita.
+        Tem certeza que deseja excluir esta venda? Esta ação não pode ser desfeita.
       </p>
 
       <template #footer>
@@ -637,7 +637,7 @@ const {
   sortParam: 'orderBy',
   defaultSortField: 'created_at',
   defaultSortOrder: -1,
-  errorMessage: 'Nao foi possivel buscar as vendas.',
+  errorMessage: 'Não foi possível buscar as vendas.',
   getFilters: () => ({
     clientId: filters.clientId,
     purchasedAt: filters.purchasedAt && startOfLocalDay(filters.purchasedAt),
@@ -646,7 +646,7 @@ const {
 
 const paymentMethods = [
   { text: 'Dinheiro', value: 'CASH' },
-  { text: 'Cartao de credito', value: 'CREDIT_CARD' },
+  { text: 'Cartão de crédito', value: 'CREDIT_CARD' },
   { text: 'PIX', value: 'PIX' },
   { text: 'A receber', value: 'TO_RECEIVE' },
 ];
@@ -672,7 +672,7 @@ const getInitialNewItemData = () => ({
 });
 
 // A API recusa excluir lancamento vinculado a fatura; sem billingId na resposta, o botao continua ativo
-const LINKED_SALE_MESSAGE = 'Lancamento vinculado a uma fatura. Correcoes sao feitas em Faturas.';
+const LINKED_SALE_MESSAGE = 'Lançamento vinculado a uma fatura. Correções são feitas em Faturas.';
 const currentSale = reactive(getInitialSaleData());
 const newItem = reactive(getInitialNewItemData());
 const formErrors = reactive({
@@ -715,7 +715,7 @@ const formatDateLabel = (dateString) => {
   try {
     return formatDate(dateString);
   } catch (error) {
-    return 'Data invalida';
+    return 'Data inválida';
   }
 };
 
@@ -778,15 +778,15 @@ const validateSaleForm = () => {
   resetFormErrors();
 
   if (!currentSale.clientId) {
-    formErrors.clientId = 'Cliente e obrigatorio.';
+    formErrors.clientId = 'Cliente é obrigatório.';
   }
 
   if (!currentSale.paymentMethod) {
-    formErrors.paymentMethod = 'Metodo de pagamento e obrigatorio.';
+    formErrors.paymentMethod = 'Método de pagamento é obrigatório.';
   }
 
   if (!currentSale.buyDate) {
-    formErrors.buyDate = 'Data da compra e obrigatoria.';
+    formErrors.buyDate = 'Data da compra é obrigatória.';
   }
 
   return !formErrors.clientId && !formErrors.paymentMethod && !formErrors.buyDate;
@@ -815,7 +815,7 @@ const addItemToSale = () => {
   const product = products.value.find((item) => item.id === newItem.productId);
 
   if (!product) {
-    modalErrorMessages.value.push('Produto nao encontrado.');
+    modalErrorMessages.value.push('Produto não encontrado.');
     return;
   }
 
@@ -837,12 +837,12 @@ const saveSale = async () => {
   modalErrorMessages.value = [];
 
   if (!validateSaleForm()) {
-    modalErrorMessages.value.push('Por favor, corrija os erros do formulario.');
+    modalErrorMessages.value.push('Por favor, corrija os erros do formulário.');
     return;
   }
 
   if (!currentSale.items.length) {
-    modalErrorMessages.value.push('Adicione pelo menos um item a venda.');
+    modalErrorMessages.value.push('Adicione pelo menos um item à venda.');
     return;
   }
 

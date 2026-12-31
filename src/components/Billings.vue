@@ -10,7 +10,7 @@
           Gerenciar faturas
         </h1>
         <p class="page-subtitle">
-          Acompanhe cobrancas, pagamentos, itens vinculados e historico manual em um unico lugar.
+          Acompanhe cobranças, pagamentos, itens vinculados e histórico manual em um único lugar.
         </p>
       </div>
 
@@ -21,7 +21,7 @@
           @click="showCreateBillingDialog = true"
         />
         <Button
-          label="Historico de cobranca"
+          label="Histórico de cobrança"
           icon="pi pi-plus"
           @click="showManualBillingDialog = true"
         />
@@ -51,7 +51,7 @@
               Lista principal
             </h2>
             <p class="card-subtitle">
-              Filtre por cliente, status, metodo ou texto para localizar faturas rapidamente.
+              Filtre por cliente, status, método ou texto para localizar faturas rapidamente.
             </p>
           </div>
         </div>
@@ -61,7 +61,7 @@
             <InputIcon class="pi pi-search" />
             <InputText
               v-model="searchQuery"
-              placeholder="Buscar por cliente ou descricao"
+              placeholder="Buscar por cliente ou descrição"
             />
           </IconField>
 
@@ -86,14 +86,14 @@
             <label
               class="field-label"
               for="billings-method-filter"
-            >Metodo de pagamento</label>
+            >Método de pagamento</label>
             <Select
               id="billings-method-filter"
               v-model="filters.paymentMethod"
               :options="paymentMethodOptions"
               option-label="label"
               option-value="value"
-              placeholder="Todos os metodos"
+              placeholder="Todos os métodos"
               show-clear
             />
           </div>
@@ -129,7 +129,7 @@
           <template #empty>
             <div class="empty-state">
               <i class="pi pi-inbox" />
-              <span>Nenhuma informacao para ser exibida.</span>
+              <span>Nenhuma informação para ser exibida.</span>
             </div>
           </template>
 
@@ -156,7 +156,7 @@
 
           <Column
             field="description"
-            header="Descricao"
+            header="Descrição"
             sortable
           />
 
@@ -192,7 +192,7 @@
 
           <Column
             field="payment_method"
-            header="Metodo"
+            header="Método"
             sortable
             sort-field="payment_method"
           >
@@ -211,12 +211,12 @@
             sort-field="payed_at"
           >
             <template #body="{ data }">
-              {{ formatDateTimeLabel(data.payedAt, 'Nao pago') }}
+              {{ formatDateTimeLabel(data.payedAt, 'Não pago') }}
             </template>
           </Column>
 
           <Column
-            header="Acoes"
+            header="Ações"
             class="actions-column"
           >
             <template #body="{ data }">
@@ -419,7 +419,7 @@ const {
   sortParam: 'orderBy',
   defaultSortField: 'created_at',
   defaultSortOrder: -1,
-  errorMessage: 'Nao foi possivel buscar as faturas.',
+  errorMessage: 'Não foi possível buscar as faturas.',
   getFilters: () => ({ ...filters }),
 });
 

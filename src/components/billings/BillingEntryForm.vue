@@ -10,7 +10,7 @@
       option-value="value"
       :allow-empty="false"
       :disabled="saving"
-      aria-label="Lancamento"
+      aria-label="Lançamento"
     />
     <div
       v-if="action !== 'sales'"
@@ -34,7 +34,7 @@
         v-if="action === 'credits'"
         class="field-block"
       >
-        <label for="management-method">Metodo de pagamento</label><Select
+        <label for="management-method">Método de pagamento</label><Select
           id="management-method"
           v-model="form.paymentMethod"
           :options="receivedPaymentMethodOptions"
@@ -44,7 +44,7 @@
         />
       </div>
       <div class="field-block">
-        <label for="management-description">Descricao{{ action === 'credits' ? ' (opcional)' : '' }}</label><InputText
+        <label for="management-description">Descrição{{ action === 'credits' ? ' (opcional)' : '' }}</label><InputText
           id="management-description"
           v-model="form.description"
           maxlength="150"
@@ -108,7 +108,7 @@
           />
         </div>
         <div class="field-block">
-          <label :for="`sale-price-${item.key}`">Preco</label><InputNumber
+          <label :for="`sale-price-${item.key}`">Preço</label><InputNumber
             v-model="item.price"
             :input-id="`sale-price-${item.key}`"
             mode="currency"
@@ -155,7 +155,7 @@
       v-model="form.confirmedOverpayment"
       :amount="overpaidAmount"
       input-id="management-overpayment"
-      label="Confirmo o credito acima do saldo"
+      label="Confirmo o crédito acima do saldo"
       :error="overpaymentError"
       :disabled="saving"
     />
@@ -168,7 +168,7 @@
     <div class="dialog-actions">
       <Button
         type="submit"
-        :label="action === 'credits' ? 'Lancar credito' : action === 'debits' ? 'Lancar debito' : 'Lancar venda'"
+        :label="action === 'credits' ? 'Lançar crédito' : action === 'debits' ? 'Lançar débito' : 'Lançar venda'"
         icon="pi pi-check"
         :loading="saving"
         :disabled="saving"
@@ -207,8 +207,8 @@ const props = defineProps({
 const emit = defineEmits(['load-products', 'saved']);
 
 const actions = [
-  { label: 'Credito', value: 'credits' },
-  { label: 'Debito', value: 'debits' },
+  { label: 'Crédito', value: 'credits' },
+  { label: 'Débito', value: 'debits' },
   { label: 'Venda', value: 'sales' },
 ];
 
@@ -252,16 +252,16 @@ const validateSale = () => {
   if (!consumerId.value) {
     errorMessages.value = ['Selecione o consumidor.'];
   } else if (!saleItems.value.length || !saleItems.value.every(isSaleItemValid)) {
-    errorMessages.value = ['Selecione produto, quantidade inteira e preco maior que zero.'];
+    errorMessages.value = ['Selecione produto, quantidade inteira e preço maior que zero.'];
   }
 };
 
 const validateEntry = () => {
   if (!(form.amount > 0)) errorMessages.value.push('Informe um valor maior que zero.');
-  if (action.value === 'credits' && !form.paymentMethod) errorMessages.value.push('Selecione o metodo de pagamento.');
-  if (action.value === 'debits' && !form.description.trim()) errorMessages.value.push('Informe a descricao.');
+  if (action.value === 'credits' && !form.paymentMethod) errorMessages.value.push('Selecione o método de pagamento.');
+  if (action.value === 'debits' && !form.description.trim()) errorMessages.value.push('Informe a descrição.');
   if (overpaidAmount.value > 0 && form.confirmedOverpayment !== overpaidAmount.value) {
-    overpaymentError.value = 'Confirme para lancar credito acima do saldo.';
+    overpaymentError.value = 'Confirme para lançar crédito acima do saldo.';
   }
 };
 
@@ -311,7 +311,7 @@ const submitEntry = async () => {
     if (!response.ok) throw data;
   } catch (error) {
     console.error('Billing Entry Error:', error);
-    errorMessages.value = normalizeMessages(error, 'Erro ao lancar operacao.');
+    errorMessages.value = normalizeMessages(error, 'Erro ao lançar operação.');
     return;
   } finally {
     saving.value = false;

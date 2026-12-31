@@ -23,7 +23,7 @@
 
     <div class="dialog-header-copy">
       <strong>Titular financeiro: {{ billing.clientName || 'Cliente' }}</strong>
-      <span>{{ billing.description || 'Sem descricao' }}</span>
+      <span>{{ billing.description || 'Sem descrição' }}</span>
     </div>
 
     <DataTable
@@ -46,7 +46,7 @@
 
       <Column
         field="description"
-        header="Descricao"
+        header="Descrição"
       />
 
       <Column
@@ -60,7 +60,7 @@
 
       <Column
         field="paymentMethod"
-        header="Metodo"
+        header="Método"
       >
         <template #body="{ data }">
           {{ getPaymentMethodText(data.paymentMethod) }}

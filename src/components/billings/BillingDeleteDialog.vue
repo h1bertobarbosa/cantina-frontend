@@ -2,7 +2,7 @@
   <Dialog
     v-model:visible="visible"
     modal
-    header="Confirmar exclusao"
+    header="Confirmar exclusão"
     :style="{ width: '34rem' }"
     :breakpoints="{ '960px': '92vw' }"
   >
@@ -37,14 +37,14 @@
       </div>
 
       <p class="delete-text">
-        Esta acao nao pode ser desfeita. Informe uma observacao para registrar a exclusao.
+        Esta ação não pode ser desfeita. Informe uma observação para registrar a exclusão.
       </p>
 
       <div class="field-block">
         <label
           class="field-label"
           for="billing-delete-obs"
-        >Observacao</label>
+        >Observação</label>
         <Textarea
           id="billing-delete-obs"
           v-model="observation"
@@ -113,7 +113,7 @@ const deleteBilling = async () => {
   formError.value = '';
 
   if (!observation.value.trim()) {
-    formError.value = 'Observacao e obrigatoria.';
+    formError.value = 'Observação é obrigatória.';
     return;
   }
 

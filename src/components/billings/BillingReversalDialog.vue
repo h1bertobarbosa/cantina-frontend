@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    header="Estornar lancamento"
+    header="Estornar lançamento"
     modal
     :style="{ width: '520px', maxWidth: '96vw' }"
     :closable="!saving"
@@ -90,7 +90,7 @@ const reverseItem = async () => {
     if (!response.ok) throw data;
   } catch (error) {
     console.error('Reverse Billing Item Error:', error);
-    errorMessages.value = normalizeMessages(error, 'Erro ao estornar lancamento.');
+    errorMessages.value = normalizeMessages(error, 'Erro ao estornar lançamento.');
     return;
   } finally {
     saving.value = false;

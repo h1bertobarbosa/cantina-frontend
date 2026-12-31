@@ -68,7 +68,7 @@
 
           <Column
             field="description"
-            header="Descricao"
+            header="Descrição"
           />
 
           <Column header="Data">

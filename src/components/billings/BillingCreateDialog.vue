@@ -24,7 +24,7 @@
         />
       </div>
       <div class="field-block">
-        <label for="new-billing-description">Descricao</label><InputText
+        <label for="new-billing-description">Descrição</label><InputText
           id="new-billing-description"
           v-model="form.description"
           maxlength="150"
@@ -32,7 +32,7 @@
         />
       </div>
       <div class="field-block">
-        <label for="new-billing-amount">Debito inicial</label><InputNumber
+        <label for="new-billing-amount">Débito inicial</label><InputNumber
           v-model="form.amount"
           input-id="new-billing-amount"
           mode="currency"
@@ -106,8 +106,8 @@ const resetForm = () => {
 const validateForm = () => {
   errorMessages.value = [];
   if (!form.clientId) errorMessages.value.push('Selecione o cliente.');
-  if (!form.description.trim()) errorMessages.value.push('Informe a descricao.');
-  if (form.amount < 0) errorMessages.value.push('Valor inicial nao pode ser negativo.');
+  if (!form.description.trim()) errorMessages.value.push('Informe a descrição.');
+  if (form.amount < 0) errorMessages.value.push('Valor inicial não pode ser negativo.');
   return !errorMessages.value.length;
 };
 

@@ -7,7 +7,7 @@
     <div class="overpayment">
       <span>
         O valor passa do saldo em <strong>{{ currency(amount) }}</strong>.
-        A diferenca ficara como credito do cliente.
+        A diferença ficará como crédito do cliente.
       </span>
       <div class="overpayment__confirm">
         <Checkbox

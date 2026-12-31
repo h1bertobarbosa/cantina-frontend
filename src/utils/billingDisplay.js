@@ -2,8 +2,8 @@ import { currency } from './currency';
 
 const paymentMethodLabelMap = Object.freeze({
   PIX: 'PIX',
-  CREDIT_CARD: 'Cartao de credito',
-  DEBIT_CARD: 'Cartao de debito',
+  CREDIT_CARD: 'Cartão de crédito',
+  DEBIT_CARD: 'Cartão de débito',
   BOLETO: 'Boleto',
   CASH: 'Dinheiro',
   TO_RECEIVE: 'A receber',
@@ -11,8 +11,8 @@ const paymentMethodLabelMap = Object.freeze({
 
 export const paymentMethodOptions = [
   { label: 'PIX', value: 'PIX' },
-  { label: 'Cartao de credito', value: 'CREDIT_CARD' },
-  { label: 'Cartao de debito', value: 'DEBIT_CARD' },
+  { label: 'Cartão de crédito', value: 'CREDIT_CARD' },
+  { label: 'Cartão de débito', value: 'DEBIT_CARD' },
   { label: 'Boleto', value: 'BOLETO' },
   { label: 'Dinheiro', value: 'CASH' },
   { label: 'A receber', value: 'TO_RECEIVE' },

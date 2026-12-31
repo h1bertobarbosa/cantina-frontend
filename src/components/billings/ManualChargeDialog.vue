@@ -2,7 +2,7 @@
   <Dialog
     v-model:visible="visible"
     modal
-    header="Registrar cobranca no historico"
+    header="Registrar cobrança no histórico"
     :style="{ width: '42rem' }"
     :breakpoints="{ '960px': '95vw' }"
   >
@@ -54,7 +54,7 @@
           <label
             class="field-label"
             for="manual-billing-description"
-          >Descricao</label>
+          >Descrição</label>
           <Textarea
             id="manual-billing-description"
             v-model="form.description"
@@ -102,7 +102,7 @@
             <label
               class="field-label"
               for="manual-billing-date"
-            >Data da ocorrencia</label>
+            >Data da ocorrência</label>
             <InputText
               id="manual-billing-date"
               v-model="form.createdAt"
@@ -187,11 +187,11 @@ const validateForm = () => {
   resetFormErrors();
 
   if (!form.clientId) {
-    formErrors.clientId = 'Cliente e obrigatorio.';
+    formErrors.clientId = 'Cliente é obrigatório.';
   }
 
   if (!String(form.description || '').trim()) {
-    formErrors.description = 'Descricao e obrigatoria.';
+    formErrors.description = 'Descrição é obrigatória.';
   }
 
   if (!form.amount || Number(form.amount) <= 0) {
@@ -199,7 +199,7 @@ const validateForm = () => {
   }
 
   if (!form.createdAt) {
-    formErrors.createdAt = 'Data da ocorrencia e obrigatoria.';
+    formErrors.createdAt = 'Data da ocorrência é obrigatória.';
   }
 
   return !formErrors.clientId
@@ -221,7 +221,7 @@ const saveCharge = async () => {
   errorMessages.value = [];
 
   if (!validateForm()) {
-    errorMessages.value.push('Por favor, corrija os erros do formulario.');
+    errorMessages.value.push('Por favor, corrija os erros do formulário.');
     return;
   }
 
@@ -236,7 +236,7 @@ const saveCharge = async () => {
     const data = await response.json();
 
     if (!response.ok) {
-      errorMessages.value = normalizeMessages(data, 'Erro ao registrar cobranca manual.');
+      errorMessages.value = normalizeMessages(data, 'Erro ao registrar cobrança manual.');
       throw new Error(errorMessages.value[0]);
     }
 
@@ -245,7 +245,7 @@ const saveCharge = async () => {
   } catch (error) {
     console.error('Manual Billing Error:', error);
     if (!errorMessages.value.length) {
-      errorMessages.value = ['Ocorreu um erro inesperado ao registrar a cobranca manual.'];
+      errorMessages.value = ['Ocorreu um erro inesperado ao registrar a cobrança manual.'];
     }
   } finally {
     saving.value = false;

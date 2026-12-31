@@ -37,7 +37,7 @@
               Registros de auditoria
             </h2>
             <p class="card-subtitle">
-              Filtre por tenant, tipo, usuario ou conteudo do payload.
+              Filtre por tenant, tipo, usuário ou conteúdo do payload.
             </p>
           </div>
         </div>
@@ -64,7 +64,7 @@
             <InputIcon class="pi pi-search" />
             <InputText
               v-model="searchQuery"
-              placeholder="Buscar em observacao ou JSON"
+              placeholder="Buscar em observação ou JSON"
             />
           </IconField>
 
@@ -84,7 +84,7 @@
             <label
               class="field-label"
               for="audit-user-email"
-            >E-mail do usuario</label>
+            >E-mail do usuário</label>
             <InputText
               id="audit-user-email"
               v-model="filters.userEmail"
@@ -137,7 +137,7 @@
 
           <Column
             field="user_name"
-            header="Usuario"
+            header="Usuário"
             sortable
           >
             <template #body="{ data }">
@@ -166,14 +166,14 @@
 
           <Column
             field="obs"
-            header="Observacao"
+            header="Observação"
           >
             <template #body="{ data }">
               {{ data.obs || '-' }}
             </template>
           </Column>
 
-          <Column header="Acoes">
+          <Column header="Ações">
             <template #body="{ data }">
               <Button
                 icon="pi pi-eye"
@@ -223,7 +223,7 @@
           <strong class="mono-value">{{ selectedLog.account_id }}</strong>
         </div>
         <div class="details-item">
-          <span>Usuario</span>
+          <span>Usuário</span>
           <strong>{{ selectedLog.user_name || 'N/A' }}</strong>
         </div>
         <div class="details-item">
@@ -294,7 +294,7 @@ const {
   sortParam: 'orderBy',
   defaultSortField: 'created_at',
   defaultSortOrder: -1,
-  errorMessage: 'Nao foi possivel buscar os logs.',
+  errorMessage: 'Não foi possível buscar os logs.',
   getFilters: () => ({ ...filters }),
 });
 

@@ -16,7 +16,7 @@
         <strong>{{ billing.clientName || 'N/A' }}</strong>
       </div>
       <div class="details-item">
-        <span class="details-item__label">Descricao</span>
+        <span class="details-item__label">Descrição</span>
         <strong>{{ billing.description || 'N/A' }}</strong>
       </div>
       <div class="details-item">
@@ -35,7 +35,7 @@
         <strong>{{ currency(billing.amountPayed) }}</strong>
       </div>
       <div class="details-item">
-        <span class="details-item__label">Metodo de pagamento</span>
+        <span class="details-item__label">Método de pagamento</span>
         <Tag
           :value="getPaymentMethodText(billing.paymentMethod)"
           :severity="getPaymentMethodSeverity(billing.paymentMethod)"
@@ -43,7 +43,7 @@
       </div>
       <div class="details-item">
         <span class="details-item__label">Pago em</span>
-        <strong>{{ formatDateTimeLabel(billing.payedAt, 'Nao pago') }}</strong>
+        <strong>{{ formatDateTimeLabel(billing.payedAt, 'Não pago') }}</strong>
       </div>
       <div class="details-item">
         <span class="details-item__label">Criado em</span>

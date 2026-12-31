@@ -6,15 +6,15 @@
           Equipe
         </p>
         <h1 class="page-title">
-          Gerenciar usuarios
+          Gerenciar usuários
         </h1>
         <p class="page-subtitle">
-          Cadastre, edite, acompanhe e proteja o acesso dos usuarios da sua conta.
+          Cadastre, edite, acompanhe e proteja o acesso dos usuários da sua conta.
         </p>
       </div>
 
       <Button
-        label="Adicionar usuario"
+        label="Adicionar usuário"
         icon="pi pi-plus"
         @click="openAddUserDialog"
       />
@@ -72,7 +72,7 @@
           <template #empty>
             <div class="empty-state">
               <i class="pi pi-inbox" />
-              <span>Nenhum usuario encontrado.</span>
+              <span>Nenhum usuário encontrado.</span>
             </div>
           </template>
 
@@ -114,7 +114,7 @@
           </Column>
 
           <Column
-            header="Acoes"
+            header="Ações"
             class="actions-column"
           >
             <template #body="{ data }">
@@ -172,7 +172,7 @@
     <Dialog
       v-model:visible="showUserDialog"
       modal
-      :header="isEditing ? 'Editar usuario' : 'Adicionar usuario'"
+      :header="isEditing ? 'Editar usuário' : 'Adicionar usuário'"
       :style="{ width: '36rem' }"
       :breakpoints="{ '960px': '92vw' }"
       @hide="closeUserDialog"
@@ -279,7 +279,7 @@
     <Dialog
       v-model:visible="showDetailsDialog"
       modal
-      header="Detalhes do usuario"
+      header="Detalhes do usuário"
       :style="{ width: '32rem' }"
       :breakpoints="{ '960px': '92vw' }"
       @hide="closeDetailsDialog"
@@ -346,7 +346,7 @@
       >
         <div class="details-grid details-grid--compact">
           <div class="details-item">
-            <span class="details-item__label">Usuario</span>
+            <span class="details-item__label">Usuário</span>
             <strong>{{ passwordTarget.name || 'N/A' }}</strong>
           </div>
           <div class="details-item">
@@ -419,13 +419,13 @@
     <Dialog
       v-model:visible="showDeleteConfirmDialog"
       modal
-      header="Confirmar exclusao"
+      header="Confirmar exclusão"
       :style="{ width: '30rem' }"
       :breakpoints="{ '960px': '92vw' }"
       @hide="cancelDelete"
     >
       <p class="delete-text">
-        Tem certeza que deseja excluir este usuario? Esta acao nao pode ser desfeita.
+        Tem certeza que deseja excluir este usuário? Esta ação não pode ser desfeita.
       </p>
 
       <template #footer>
@@ -484,7 +484,7 @@ const {
 } = usePaginatedList('/users', {
   sortParam: 'orderBy',
   defaultSortField: 'name',
-  errorMessage: 'Nao foi possivel buscar os usuarios.',
+  errorMessage: 'Não foi possível buscar os usuários.',
 });
 
 const saving = ref(false);
@@ -557,15 +557,15 @@ const validateUserForm = () => {
   resetUserFormErrors();
 
   if (!String(currentUser.name || '').trim()) {
-    userFormErrors.name = 'Nome e obrigatorio.';
+    userFormErrors.name = 'Nome é obrigatório.';
   }
 
   if (!isValidEmail(currentUser.email)) {
-    userFormErrors.email = 'Email invalido.';
+    userFormErrors.email = 'Email inválido.';
   }
 
   if (!isEditing.value && !isStrongEnoughPassword(currentUser.password)) {
-    userFormErrors.password = 'A senha deve ter 8 caracteres, com maiuscula, minuscula e numero.';
+    userFormErrors.password = 'A senha deve ter 8 caracteres, com maiúscula, minúscula e número.';
   }
 
   return !userFormErrors.name && !userFormErrors.email && !userFormErrors.password;
@@ -601,7 +601,7 @@ const saveUser = async () => {
   dialogErrorMessages.value = [];
 
   if (!validateUserForm()) {
-    dialogErrorMessages.value.push('Por favor, corrija os erros do formulario.');
+    dialogErrorMessages.value.push('Por favor, corrija os erros do formulário.');
     return;
   }
 
@@ -626,7 +626,7 @@ const saveUser = async () => {
     const responseData = await response.json();
 
     if (!response.ok) {
-      dialogErrorMessages.value = normalizeMessages(responseData, 'Erro ao salvar o usuario.');
+      dialogErrorMessages.value = normalizeMessages(responseData, 'Erro ao salvar o usuário.');
       throw new Error(dialogErrorMessages.value[0]);
     }
 
@@ -635,7 +635,7 @@ const saveUser = async () => {
   } catch (error) {
     console.error('Save User Error:', error);
     if (!dialogErrorMessages.value.length) {
-      dialogErrorMessages.value = ['Ocorreu um erro inesperado ao salvar o usuario.'];
+      dialogErrorMessages.value = ['Ocorreu um erro inesperado ao salvar o usuário.'];
     }
   } finally {
     saving.value = false;
@@ -680,7 +680,7 @@ const validatePasswordForm = () => {
   resetPasswordFormErrors();
 
   if (!isStrongEnoughPassword(passwordForm.password)) {
-    passwordFormErrors.password = 'A senha deve ter 8 caracteres, com maiuscula, minuscula e numero.';
+    passwordFormErrors.password = 'A senha deve ter 8 caracteres, com maiúscula, minúscula e número.';
   }
 
   if (passwordForm.passwordConfirm !== passwordForm.password) {
@@ -710,7 +710,7 @@ const savePassword = async () => {
   passwordErrorMessages.value = [];
 
   if (!validatePasswordForm()) {
-    passwordErrorMessages.value.push('Por favor, corrija os erros do formulario.');
+    passwordErrorMessages.value.push('Por favor, corrija os erros do formulário.');
     return;
   }
 
@@ -766,7 +766,7 @@ const executeDelete = async () => {
     }
 
     if (!response.ok) {
-      errorMessages.value = normalizeMessages(errorData, 'Erro ao excluir o usuario.');
+      errorMessages.value = normalizeMessages(errorData, 'Erro ao excluir o usuário.');
       throw new Error(errorMessages.value[0]);
     }
 
@@ -776,7 +776,7 @@ const executeDelete = async () => {
   } catch (error) {
     console.error('Delete User Error:', error);
     if (!errorMessages.value.length) {
-      errorMessages.value = ['Ocorreu um erro inesperado ao excluir o usuario.'];
+      errorMessages.value = ['Ocorreu um erro inesperado ao excluir o usuário.'];
     }
     cancelDelete();
   } finally {

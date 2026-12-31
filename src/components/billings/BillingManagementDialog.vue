@@ -51,7 +51,7 @@
         v-if="ledger.creditBalance > 0"
         severity="info"
       >
-        Credito do cliente: {{ currency(ledger.creditBalance) }}
+        Crédito do cliente: {{ currency(ledger.creditBalance) }}
       </Message>
       <Message
         v-if="Math.abs(Math.max(0, ledger.openAmount) - Math.max(0, ledger.ledgerTotal)) > 0.009"
@@ -83,7 +83,7 @@
       class="management-ledger"
     >
       <template #empty>
-        Nenhum lancamento.
+        Nenhum lançamento.
       </template>
       <Column
         field="clientName"
@@ -91,7 +91,7 @@
       />
       <Column
         field="description"
-        header="Descricao"
+        header="Descrição"
       />
       <Column header="Data">
         <template #body="{ data }">
@@ -103,7 +103,7 @@
           {{ formatAmount(data.amount, data.type) }}
         </template>
       </Column>
-      <Column header="Situacao">
+      <Column header="Situação">
         <template #body="{ data }">
           <Tag
             v-if="data.reversalOfItemId"
@@ -118,7 +118,7 @@
           />
           <Tag
             v-else
-            :value="data.type === 'CREDIT' ? 'Credito' : 'Debito'"
+            :value="data.type === 'CREDIT' ? 'Crédito' : 'Débito'"
             :severity="data.type === 'CREDIT' ? 'success' : 'warn'"
           />
           <small
@@ -129,7 +129,7 @@
       </Column>
       <Column
         v-if="isMutable"
-        header="Acoes"
+        header="Ações"
       >
         <template #body="{ data }">
           <Button
@@ -137,8 +137,8 @@
             icon="pi pi-undo"
             text
             severity="danger"
-            aria-label="Estornar lancamento"
-            title="Estornar lancamento"
+            aria-label="Estornar lançamento"
+            title="Estornar lançamento"
             :disabled="saving"
             @click="openReversalDialog(data)"
           />
@@ -270,7 +270,7 @@ const refreshLedger = async () => {
   } catch (error) {
     console.error('Refresh Billing Ledger Error:', error);
     errorMessages.value = [
-      'Extrato desatualizado. Atualize antes de fazer outro lancamento.',
+      'Extrato desatualizado. Atualize antes de fazer outro lançamento.',
       ...normalizeMessages(error, 'Erro ao atualizar extrato.'),
     ];
   } finally {
