@@ -715,68 +715,10 @@
       </form>
     </Dialog>
 
-    <Dialog
+    <BillingDetailsDialog
       v-model:visible="showDetailsDialog"
-      modal
-      header="Detalhes da fatura"
-      :style="{ width: '36rem' }"
-      :breakpoints="{ '960px': '92vw' }"
-      @hide="closeDetailsDialog"
-    >
-      <div class="details-grid">
-        <div class="details-item">
-          <span class="details-item__label">ID</span>
-          <strong>{{ currentBilling.id || 'N/A' }}</strong>
-        </div>
-        <div class="details-item">
-          <span class="details-item__label">Cliente</span>
-          <strong>{{ currentBilling.clientName || 'N/A' }}</strong>
-        </div>
-        <div class="details-item">
-          <span class="details-item__label">Descricao</span>
-          <strong>{{ currentBilling.description || 'N/A' }}</strong>
-        </div>
-        <div class="details-item">
-          <span class="details-item__label">Status</span>
-          <Tag
-            :value="getBillingStatusMeta(currentBilling).label"
-            :severity="getBillingStatusMeta(currentBilling).severity"
-          />
-        </div>
-        <div class="details-item">
-          <span class="details-item__label">Valor em aberto</span>
-          <strong>{{ currency(currentBilling.amount) }}</strong>
-        </div>
-        <div class="details-item">
-          <span class="details-item__label">Valor pago</span>
-          <strong>{{ currency(currentBilling.amountPayed) }}</strong>
-        </div>
-        <div class="details-item">
-          <span class="details-item__label">Metodo de pagamento</span>
-          <Tag
-            :value="getPaymentMethodText(currentBilling.paymentMethod)"
-            :severity="getPaymentMethodSeverity(currentBilling.paymentMethod)"
-          />
-        </div>
-        <div class="details-item">
-          <span class="details-item__label">Pago em</span>
-          <strong>{{ formatDateTimeLabel(currentBilling.payedAt, 'Nao pago') }}</strong>
-        </div>
-        <div class="details-item">
-          <span class="details-item__label">Criado em</span>
-          <strong>{{ formatDateTimeLabel(currentBilling.createdAt) }}</strong>
-        </div>
-      </div>
-
-      <template #footer>
-        <Button
-          label="Fechar"
-          severity="secondary"
-          variant="text"
-          @click="closeDetailsDialog"
-        />
-      </template>
-    </Dialog>
+      :billing="viewedBilling"
+    />
 
     <Dialog
       v-model:visible="showPayDialog"
@@ -884,198 +826,15 @@
       </form>
     </Dialog>
 
-    <Dialog
+    <BillingItemsDialog
       v-model:visible="showItemsDialog"
-      modal
-      header="Itens da fatura"
-      :style="{ width: '60rem' }"
-      :breakpoints="{ '960px': '95vw' }"
-      @hide="closeItemsDialog"
-    >
-      <Message
-        v-if="itemsErrorMessages.length"
-        severity="error"
-        class="dialog-message"
-      >
-        <ul class="message-list">
-          <li
-            v-for="(error, index) in itemsErrorMessages"
-            :key="`billing-items-error-${index}`"
-          >
-            {{ error }}
-          </li>
-        </ul>
-      </Message>
+      :billing="viewedBilling"
+    />
 
-      <div class="dialog-header-copy">
-        <strong>Titular financeiro: {{ currentBilling.clientName || 'Cliente' }}</strong>
-        <span>{{ currentBilling.description || 'Sem descricao' }}</span>
-      </div>
-
-      <DataTable
-        :value="billingItems"
-        :loading="loadingItems"
-        data-key="id"
-        class="dialog-table"
-      >
-        <template #empty>
-          <div class="empty-state">
-            <i class="pi pi-list" />
-            <span>Nenhum item encontrado para esta fatura.</span>
-          </div>
-        </template>
-
-        <Column
-          field="clientName"
-          header="Consumidor"
-        />
-
-        <Column
-          field="description"
-          header="Descricao"
-        />
-
-        <Column
-          field="amount"
-          header="Valor"
-        >
-          <template #body="{ data }">
-            {{ formatAmount(data.amount, data.type) }}
-          </template>
-        </Column>
-
-        <Column
-          field="paymentMethod"
-          header="Metodo"
-        >
-          <template #body="{ data }">
-            {{ getPaymentMethodText(data.paymentMethod) }}
-          </template>
-        </Column>
-
-        <Column header="Data da compra">
-          <template #body="{ data }">
-            <InputText
-              type="date"
-              :model-value="formatInputDate(data.purchasedAt || data.createdAt)"
-              @change="event => updatePurchaseDate(data, event.target.value)"
-            />
-          </template>
-        </Column>
-      </DataTable>
-
-      <template #footer>
-        <Button
-          label="Fechar"
-          severity="secondary"
-          variant="text"
-          @click="closeItemsDialog"
-        />
-      </template>
-    </Dialog>
-
-    <Dialog
+    <BillingReceiptDialog
       v-model:visible="showReceiptDialog"
-      modal
-      header="Resumo da fatura"
-      :style="{ width: '52rem' }"
-      :breakpoints="{ '960px': '95vw' }"
-      @hide="closeReceiptDialog"
-    >
-      <Message
-        v-if="receiptErrorMessages.length"
-        severity="error"
-        class="dialog-message"
-      >
-        <ul class="message-list">
-          <li
-            v-for="(error, index) in receiptErrorMessages"
-            :key="`billing-receipt-error-${index}`"
-          >
-            {{ error }}
-          </li>
-        </ul>
-      </Message>
-
-      <div
-        v-if="loadingReceipt"
-        class="loading-state"
-      >
-        <i class="pi pi-spin pi-spinner" />
-        <span>Carregando resumo...</span>
-      </div>
-
-      <div
-        v-else-if="receiptData.client"
-        class="receipt-grid"
-      >
-        <div class="receipt-client">
-          <h3 class="receipt-title">
-            Titular financeiro
-          </h3>
-          <p><strong>Nome:</strong> {{ receiptData.client.name || 'N/A' }}</p>
-          <p><strong>Email:</strong> {{ receiptData.client.email || 'N/A' }}</p>
-          <p><strong>Telefone:</strong> {{ receiptData.client.phone || 'N/A' }}</p>
-        </div>
-
-        <Divider />
-
-        <div class="receipt-items">
-          <h3 class="receipt-title">
-            Itens inclusos
-          </h3>
-
-          <DataTable
-            :value="receiptData.items || []"
-            data-key="id"
-            class="dialog-table"
-          >
-            <template #empty>
-              <div class="empty-state">
-                <i class="pi pi-inbox" />
-                <span>Nenhum item encontrado.</span>
-              </div>
-            </template>
-
-            <Column
-              field="clientName"
-              header="Consumidor"
-            />
-
-            <Column
-              field="description"
-              header="Descricao"
-            />
-
-            <Column header="Data">
-              <template #body="{ data }">
-                {{ formatDateLabel(data.purchasedAt) }}
-              </template>
-            </Column>
-
-            <Column header="Valor">
-              <template #body="{ data }">
-                {{ currency(getReceiptItemAmount(data)) }}
-              </template>
-            </Column>
-          </DataTable>
-        </div>
-
-        <div class="receipt-total">
-          <span>Total</span>
-          <strong>{{ currency(receiptTotal) }}</strong>
-        </div>
-      </div>
-
-      <template #footer>
-        <Button
-          label="Fechar"
-          severity="secondary"
-          variant="text"
-          @click="closeReceiptDialog"
-        />
-      </template>
-    </Dialog>
+      :billing="viewedBilling"
+    />
 
     <Dialog
       v-model:visible="showDeleteDialog"
@@ -1305,7 +1064,6 @@ import Card from 'primevue/card';
 import Column from 'primevue/column';
 import DataTable from 'primevue/datatable';
 import Dialog from 'primevue/dialog';
-import Divider from 'primevue/divider';
 import IconField from 'primevue/iconfield';
 import InputIcon from 'primevue/inputicon';
 import InputNumber from 'primevue/inputnumber';
@@ -1318,19 +1076,21 @@ import Tag from 'primevue/tag';
 import Textarea from 'primevue/textarea';
 import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
-import { formatDate, formatDateHour, toInputDate } from '../utils/formatDate';
+import {
+  currency,
+  formatAmount,
+  formatDateTimeLabel,
+  getBillingStatusKey,
+  getBillingStatusMeta,
+  getPaymentMethodSeverity,
+  getPaymentMethodText,
+} from '../utils/billingDisplay';
+import BillingDetailsDialog from './billings/BillingDetailsDialog.vue';
+import BillingItemsDialog from './billings/BillingItemsDialog.vue';
+import BillingReceiptDialog from './billings/BillingReceiptDialog.vue';
 
 defineOptions({
   name: 'BillingsPage',
-});
-
-const paymentMethodLabelMap = Object.freeze({
-  PIX: 'PIX',
-  CREDIT_CARD: 'Cartao de credito',
-  DEBIT_CARD: 'Cartao de debito',
-  BOLETO: 'Boleto',
-  CASH: 'Dinheiro',
-  TO_RECEIVE: 'A receber',
 });
 
 const paymentMethodFilterOptions = [
@@ -1558,17 +1318,14 @@ watch(managementAction, async (action) => {
   finally { loadingProducts.value = false; }
 });
 
-const loadingItems = ref(false);
-const loadingReceipt = ref(false);
 const savingPay = ref(false);
 const deletingBilling = ref(false);
 const savingManualBilling = ref(false);
 
 const clients = ref([]);
-const billingItems = ref([]);
-const receiptData = ref({ client: null, items: [] });
 
 const currentBilling = ref({});
+const viewedBilling = ref({});
 const billingToDelete = ref({});
 
 const showDetailsDialog = ref(false);
@@ -1578,8 +1335,6 @@ const showReceiptDialog = ref(false);
 const showDeleteDialog = ref(false);
 const showManualBillingDialog = ref(false);
 
-const itemsErrorMessages = ref([]);
-const receiptErrorMessages = ref([]);
 const deleteErrorMessages = ref([]);
 const payErrorMessages = ref([]);
 const manualBillingErrors = ref([]);
@@ -1647,17 +1402,6 @@ function getTodayString() {
   return `${year}-${month}-${day}`;
 }
 
-const isCreditReceiptItem = (item) => item?.type === 'CREDIT';
-
-const getReceiptItemAmount = (item) => {
-  const amount = Number(item?.amount) || 0;
-  return isCreditReceiptItem(item) ? -Math.abs(amount) : amount;
-};
-
-const receiptTotal = computed(() => (receiptData.value.items || []).reduce((sum, item) => {
-  return sum + getReceiptItemAmount(item);
-}, 0));
-
 const normalizeMessages = (errorData, fallbackMessage = 'Ocorreu um erro.') => {
   if (!errorData) {
     return [fallbackMessage];
@@ -1672,17 +1416,6 @@ const normalizeMessages = (errorData, fallbackMessage = 'Ocorreu um erro.') => {
   }
 
   return [fallbackMessage];
-};
-
-const currency = (value) => {
-  if (value === null || value === undefined || Number.isNaN(Number(value))) {
-    return 'R$ 0,00';
-  }
-
-  return Number(value).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
 };
 
 const replaceInputSelection = (input, value) => {
@@ -1704,42 +1437,6 @@ const handleCurrencyDecimalKey = (event) => {
   replaceInputSelection(event.target, ',');
 };
 
-const formatDateLabel = (value, fallback = 'N/A') => {
-  if (!value) {
-    return fallback;
-  }
-
-  try {
-    return formatDate(value);
-  } catch (error) {
-    return fallback;
-  }
-};
-
-const formatDateTimeLabel = (value, fallback = 'N/A') => {
-  if (!value) {
-    return fallback;
-  }
-
-  try {
-    return formatDateHour(value);
-  } catch (error) {
-    return fallback;
-  }
-};
-
-const formatInputDate = (value) => {
-  if (!value) {
-    return '';
-  }
-
-  try {
-    return toInputDate(value);
-  } catch (error) {
-    return '';
-  }
-};
-
 const getInitials = (value) => (
   String(value || '')
     .split(' ')
@@ -1748,65 +1445,6 @@ const getInitials = (value) => (
     .map((part) => part[0]?.toUpperCase())
     .join('') || 'FT'
 );
-
-const getPaymentMethodText = (methodValue) => (
-  paymentMethodLabelMap[methodValue] || methodValue || 'N/A'
-);
-
-const getPaymentMethodSeverity = (methodValue) => {
-  switch (methodValue) {
-    case 'PIX':
-      return 'info';
-    case 'CASH':
-      return 'success';
-    case 'CREDIT_CARD':
-      return 'contrast';
-    case 'DEBIT_CARD':
-      return 'help';
-    case 'BOLETO':
-      return 'warn';
-    case 'TO_RECEIVE':
-      return 'secondary';
-    default:
-      return 'secondary';
-  }
-};
-
-const getBillingStatusKey = (billing) => {
-  if (billing?.status) return billing.status.toLowerCase();
-  if (billing?.payedAt) {
-    return 'paid';
-  }
-
-  if (Number(billing?.amountPayed || 0) > 0) {
-    return 'partial';
-  }
-
-  return 'open';
-};
-
-const getBillingStatusMeta = (billing) => {
-  switch (getBillingStatusKey(billing)) {
-    case 'credit_balance':
-      return { label: 'Saldo credor', severity: 'info' };
-    case 'paid':
-      return { label: 'Paga', severity: 'success' };
-    case 'partial':
-      return { label: 'Parcial', severity: 'warn' };
-    default:
-      return { label: 'Em aberto', severity: 'danger' };
-  }
-};
-
-const formatAmount = (amount, type) => {
-  let normalizedAmount = Number(amount) || 0;
-
-  if (type === 'CREDIT' && normalizedAmount > 0) {
-    normalizedAmount *= -1;
-  }
-
-  return currency(normalizedAmount);
-};
 
 const isBillingPayable = (billing) => (
   ['open', 'partial'].includes(getBillingStatusKey(billing)) && Number(billing?.amount || 0) > 0
@@ -1848,13 +1486,18 @@ const validatePayForm = () => {
 };
 
 const openDetailsDialog = (billing) => {
-  currentBilling.value = { ...billing };
+  viewedBilling.value = billing;
   showDetailsDialog.value = true;
 };
 
-const closeDetailsDialog = () => {
-  showDetailsDialog.value = false;
-  currentBilling.value = {};
+const openItemsDialog = (billing) => {
+  viewedBilling.value = billing;
+  showItemsDialog.value = true;
+};
+
+const openReceiptDialog = (billing) => {
+  viewedBilling.value = billing;
+  showReceiptDialog.value = true;
 };
 
 const openPayDialog = (billing) => {
@@ -1907,101 +1550,6 @@ const confirmPayBilling = async () => {
   } finally {
     savingPay.value = false;
   }
-};
-
-const openItemsDialog = async (billing) => {
-  currentBilling.value = { ...billing };
-  billingItems.value = [];
-  itemsErrorMessages.value = [];
-  showItemsDialog.value = true;
-  loadingItems.value = true;
-
-  try {
-    const response = await apiService.get(`/billings/${billing.id}/items`);
-    const data = await response.json();
-
-    if (!response.ok) {
-      itemsErrorMessages.value = normalizeMessages(data, 'Erro ao buscar itens da fatura.');
-      throw new Error(itemsErrorMessages.value[0]);
-    }
-
-    billingItems.value = data || [];
-  } catch (error) {
-    console.error('Fetch Billing Items Error:', error);
-    if (!itemsErrorMessages.value.length) {
-      itemsErrorMessages.value = ['Ocorreu um erro inesperado ao buscar os itens da fatura.'];
-    }
-  } finally {
-    loadingItems.value = false;
-  }
-};
-
-const closeItemsDialog = () => {
-  showItemsDialog.value = false;
-  billingItems.value = [];
-  itemsErrorMessages.value = [];
-};
-
-const updatePurchaseDate = async (item, nextDate) => {
-  if (!nextDate) {
-    return;
-  }
-
-  const originalDate = item.purchasedAt;
-  item.purchasedAt = `${nextDate}T12:00:00.000Z`;
-  itemsErrorMessages.value = [];
-
-  try {
-    const response = await apiService.patch(`/billings/items/${item.id}/update-purchase-date`, {
-      purchaseDate: nextDate,
-    });
-    const data = await response.json();
-
-    if (!response.ok) {
-      item.purchasedAt = originalDate;
-      itemsErrorMessages.value = normalizeMessages(data, 'Erro ao atualizar data da compra.');
-      throw new Error(itemsErrorMessages.value[0]);
-    }
-  } catch (error) {
-    item.purchasedAt = originalDate;
-    console.error('Update Purchase Date Error:', error);
-    if (!itemsErrorMessages.value.length) {
-      itemsErrorMessages.value = ['Ocorreu um erro inesperado ao atualizar a data da compra.'];
-    }
-  }
-};
-
-const openReceiptDialog = async (billing) => {
-  currentBilling.value = { ...billing };
-  receiptData.value = { client: null, items: [] };
-  receiptErrorMessages.value = [];
-  showReceiptDialog.value = true;
-  loadingReceipt.value = true;
-
-  try {
-    const response = await apiService.get(`/billings/${billing.id}/receipt-details`);
-    const data = await response.json();
-
-    if (!response.ok) {
-      receiptErrorMessages.value = normalizeMessages(data, 'Erro ao buscar resumo da fatura.');
-      throw new Error(receiptErrorMessages.value[0]);
-    }
-
-    receiptData.value = data;
-  } catch (error) {
-    console.error('Receipt Details Error:', error);
-    if (!receiptErrorMessages.value.length) {
-      receiptErrorMessages.value = ['Ocorreu um erro inesperado ao carregar o resumo da fatura.'];
-    }
-  } finally {
-    loadingReceipt.value = false;
-  }
-};
-
-const closeReceiptDialog = () => {
-  showReceiptDialog.value = false;
-  receiptData.value = { client: null, items: [] };
-  receiptErrorMessages.value = [];
 };
 
 const openDeleteDialog = (billing) => {
@@ -2268,8 +1816,7 @@ onMounted(() => {
   font-size: 0.82rem;
 }
 
-.billings-table,
-.dialog-table {
+.billings-table {
   overflow: hidden;
   border: 1px solid var(--app-border);
   border-radius: 22px;
@@ -2305,8 +1852,7 @@ onMounted(() => {
   gap: 2px;
 }
 
-.empty-state,
-.loading-state {
+.empty-state {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2316,8 +1862,7 @@ onMounted(() => {
 }
 
 .dialog-form,
-.details-grid,
-.receipt-grid {
+.details-grid {
   display: grid;
   gap: 18px;
 }
@@ -2337,33 +1882,6 @@ onMounted(() => {
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-}
-
-.dialog-header-copy {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 16px;
-  color: var(--app-text-muted);
-}
-
-.receipt-title {
-  margin: 0 0 10px;
-  color: var(--app-text);
-  font-size: 1.02rem;
-}
-
-.receipt-client p {
-  margin: 0 0 8px;
-  color: var(--app-text);
-}
-
-.receipt-total {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 16px;
-  color: var(--app-text);
-  font-size: 1.05rem;
 }
 
 .form-grid {
