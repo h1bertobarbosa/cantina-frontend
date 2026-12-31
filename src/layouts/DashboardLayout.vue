@@ -322,6 +322,7 @@ const logout = () => {
 .toolbar-user__avatar,
 .sidebar-user__avatar {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 44px;
@@ -330,6 +331,11 @@ const logout = () => {
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
   font-weight: 700;
+}
+
+.toolbar-user__avatar {
+  background: var(--app-primary-soft);
+  color: var(--app-primary-dark);
 }
 
 .sidebar-brand__eyebrow,
@@ -450,6 +456,13 @@ const logout = () => {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Notebooks: menu mais estreito para sobrar espaco para as listas */
+@media (max-width: 1439px) {
+  .dashboard-shell {
+    grid-template-columns: 236px minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 959px) {

@@ -64,7 +64,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="clients-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -88,7 +87,6 @@
                 />
                 <div>
                   <strong class="client-cell__name">{{ data.name }}</strong>
-                  <small class="client-cell__meta">ID {{ data.id }}</small>
                 </div>
               </div>
             </template>
@@ -282,6 +280,10 @@
       :breakpoints="{ '960px': '90vw' }"
     >
       <div class="details-grid">
+        <div class="details-item">
+          <span class="details-item__label">ID</span>
+          <strong>{{ currentClient.id || 'N/A' }}</strong>
+        </div>
         <div class="details-item">
           <span class="details-item__label">Nome</span>
           <strong>{{ currentClient.name || 'N/A' }}</strong>
@@ -939,12 +941,6 @@ fetchClients();
   width: min(100%, 360px);
 }
 
-.clients-table {
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 22px;
-}
-
 .client-cell {
   display: flex;
   align-items: center;
@@ -961,17 +957,13 @@ fetchClients();
   display: block;
 }
 
-.client-cell__meta {
-  color: var(--app-text-muted);
-}
-
 .actions-column {
   width: 140px;
 }
 
 .actions-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 4px;
 }
 

@@ -16,6 +16,8 @@ Use estas regras sempre que criar ou refatorar interfaces no sistema.
 
 As variáveis globais ficam em `src/assets/dashboard-theme.css`.
 
+O tema dos componentes PrimeVue fica em `src/theme/preset.js`: é o Aura com o azul do sistema e os arredondamentos das variáveis globais. Para mudar cor ou raio de um componente, altere o tema ou a variável, e não cada tela. O sistema é sempre claro, mesmo com o computador em modo escuro.
+
 ## Bordas e arredondamento
 
 - Campos de formulário devem usar o raio global `--app-control-radius`.
@@ -23,6 +25,7 @@ As variáveis globais ficam em `src/assets/dashboard-theme.css`.
 - Inputs nativos, `select`, `textarea`, `.form-control` e componentes PrimeVue de entrada devem respeitar esse mesmo raio.
 - Wrappers de componentes como `Select`, `InputNumber`, `Password` e `MultiSelect` devem manter `overflow: hidden` quando necessário para não “quebrar” os cantos.
 - Cards de conteúdo devem usar cantos mais amplos que os campos.
+- Campos, seletores e botões têm a mesma altura: `--app-control-height` (`48px`). Em tabelas, os botões de ícone são menores.
 
 ## Espaçamento
 
@@ -51,7 +54,8 @@ Todas as telas administrativas devem seguir esta hierarquia:
 
 ## Tabelas
 
-- Tabelas devem ser exibidas dentro de card branco.
+- Tabelas devem ser exibidas dentro de card branco e ocupar toda a largura dele, sem borda própria.
+- Em telas a partir de `1280px`, a tabela não deve criar barra de rolagem horizontal.
 - Cabeçalhos devem usar fundo claro e tipografia em caixa alta discreta.
 - Linhas devem priorizar leitura rápida.
 - Sempre que fizer sentido, usar avatar, badge ou bloco visual para enriquecer a primeira coluna.

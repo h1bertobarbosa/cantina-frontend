@@ -101,7 +101,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="history-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -126,7 +125,6 @@
                 />
                 <div>
                   <strong class="history-client__name">{{ data.client?.name || 'N/A' }}</strong>
-                  <small class="history-client__meta">ID {{ data.client?.id || 'N/A' }}</small>
                 </div>
               </div>
             </template>
@@ -336,12 +334,6 @@ onMounted(() => {
   align-self: end;
 }
 
-.history-table {
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 22px;
-}
-
 .history-client {
   display: flex;
   align-items: center;
@@ -356,10 +348,6 @@ onMounted(() => {
 
 .history-client__name {
   display: block;
-}
-
-.history-client__meta {
-  color: var(--app-text-muted);
 }
 
 .empty-state {

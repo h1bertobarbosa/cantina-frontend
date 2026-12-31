@@ -43,8 +43,7 @@ export default {
 .spinner {
   border: 16px solid #f3f3f3;
   /* Cinza claro */
-  border-top: 16px solid #3498db;
-  /* Azul */
+  border-top: 16px solid var(--app-primary);
   border-radius: 50%;
   width: 120px;
   height: 120px;

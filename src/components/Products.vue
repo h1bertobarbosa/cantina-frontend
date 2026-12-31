@@ -64,7 +64,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="products-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -88,7 +87,6 @@
                 />
                 <div>
                   <strong class="product-cell__name">{{ data.name }}</strong>
-                  <small class="product-cell__meta">ID {{ data.id }}</small>
                 </div>
               </div>
             </template>
@@ -593,12 +591,6 @@ onMounted(() => {
   width: min(100%, 360px);
 }
 
-.products-table {
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 22px;
-}
-
 .product-cell {
   display: flex;
   align-items: center;
@@ -615,17 +607,13 @@ onMounted(() => {
   display: block;
 }
 
-.product-cell__meta {
-  color: var(--app-text-muted);
-}
-
 .actions-column {
   width: 140px;
 }
 
 .actions-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 4px;
 }
 

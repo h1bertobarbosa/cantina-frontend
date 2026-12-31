@@ -37,6 +37,7 @@
 | `src/utils/currencyInput.js` | `handleCurrencyDecimalKey`: aceita ponto como vírgula decimal nos `InputNumber` de moeda. |
 | `src/utils/billingDisplay.js` | Exibição de faturas (valor com sinal, excedente do saldo, status, método de pagamento e suas opções), usada por `Billings.vue` e seus diálogos. |
 | `src/assets/dashboard-theme.css` | Fonte única de verdade para variáveis visuais globais (`--app-*`) e overrides de componentes PrimeVue. |
+| `src/theme/preset.js` | Tema do PrimeVue: Aura com o azul do sistema e os raios de `dashboard-theme.css`. O CSS do PrimeVue fica em uma camada (`cssLayer`), então o CSS do projeto sempre vence. |
 | `LAYOUT_RULES.md` | Regras de UI/UX obrigatórias para qualquer tela nova ou refatorada — leia antes de mexer em layout. |
 | `docker/` | `Dockerfile` + `nginx.conf` para build de produção servido via Nginx. |
 
@@ -78,6 +79,12 @@ Regras de dependência observadas:
 * Import relativo (`../services/apiService`, `../utils/formatDate`) é o padrão dominante em quase todas as páginas.
 * `UsersPage.vue` usa o alias `@/` (`@/services/apiService`, `@/utils/formatDate`) configurado em `jsconfig.json`/`vue.config.js` — é o único arquivo que faz isso. **Inconsistência isolada**, não um padrão a replicar nem a "corrigir" preventivamente; ao tocar em `UsersPage.vue` prefira manter consistência com o restante do arquivo, e ao criar telas novas prefira import relativo (padrão dominante).
 * Componentes PrimeVue são sempre importados individualmente (`import Button from 'primevue/button'`), nunca registrados globalmente em `main.js` (exceto `Toast`, via `ToastService`, e `PrimeVue` core). Siga esse padrão — não adicione registros globais de componentes PrimeVue.
+
+### Versão e documentação do PrimeVue
+
+* Mantenha `primevue` na 4.x, `@primeuix/themes` na 2.x e `primeicons` na 7.x. As versões principais seguintes exigem chave de licença: não use `@latest` nesses pacotes.
+* Consulte a documentação da versão 4, abrindo só a página necessária em Markdown: `https://v4.primevue.org/<página>.md` (ex.: `select.md`, `styled.md`). O índice fica em `https://v4.primevue.org/llms/llms.txt`.
+* Não use `primevue.dev` nem `primevue.org` como referência: descrevem a versão 5.
 
 ### Validação
 

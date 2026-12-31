@@ -95,7 +95,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="sales-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -120,7 +119,6 @@
                 />
                 <div>
                   <strong class="sale-client__name">{{ data.clientName }}</strong>
-                  <small class="sale-client__meta">ID {{ data.id }}</small>
                 </div>
               </div>
             </template>
@@ -1048,12 +1046,6 @@ onMounted(() => {
   font-size: 0.82rem;
 }
 
-.sales-table {
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 22px;
-}
-
 .sale-client {
   display: flex;
   align-items: center;
@@ -1068,10 +1060,6 @@ onMounted(() => {
 
 .sale-client__name {
   display: block;
-}
-
-.sale-client__meta {
-  color: var(--app-text-muted);
 }
 
 .actions-column {
@@ -1090,7 +1078,7 @@ onMounted(() => {
 
 .actions-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 4px;
 }
 

@@ -123,7 +123,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="billings-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -148,7 +147,6 @@
                 />
                 <div>
                   <strong class="billing-client__name">{{ data.clientName }}</strong>
-                  <small class="billing-client__meta">ID {{ data.id }}</small>
                 </div>
               </div>
             </template>
@@ -495,10 +493,8 @@ onMounted(() => {
 
 .page-actions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-shrink: 0;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .page-eyebrow {
@@ -576,12 +572,6 @@ onMounted(() => {
   font-weight: 600;
 }
 
-.billings-table {
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 22px;
-}
-
 .billing-client {
   display: flex;
   align-items: center;
@@ -598,17 +588,13 @@ onMounted(() => {
   display: block;
 }
 
-.billing-client__meta {
-  color: var(--app-text-muted);
-}
-
 .actions-column {
   width: 220px;
 }
 
 .actions-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 2px;
 }
 
@@ -626,6 +612,10 @@ onMounted(() => {
   .card-toolbar {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .page-actions {
+    flex-wrap: wrap;
   }
 
   .filters-grid {

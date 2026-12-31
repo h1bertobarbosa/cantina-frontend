@@ -46,9 +46,7 @@
               Busque por nome ou e-mail, revise os dados e gerencie senhas com rapidez.
             </p>
           </div>
-        </div>
 
-        <div class="filters-grid">
           <IconField class="users-search">
             <InputIcon class="pi pi-search" />
             <InputText
@@ -66,7 +64,6 @@
           removable-sort
           :sort-field="sortField"
           :sort-order="sortOrder"
-          class="users-table"
           @sort="handleSort"
         >
           <template #empty>
@@ -90,7 +87,6 @@
                 />
                 <div>
                   <strong class="user-identity__name">{{ data.name }}</strong>
-                  <small class="user-identity__meta">ID {{ data.id }}</small>
                 </div>
               </div>
             </template>
@@ -873,21 +869,8 @@ onMounted(() => {
   color: var(--app-text-muted);
 }
 
-.filters-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
 .users-search {
-  width: 100%;
-}
-
-.users-table {
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 22px;
+  width: min(100%, 360px);
 }
 
 .user-identity {
@@ -906,17 +889,13 @@ onMounted(() => {
   display: block;
 }
 
-.user-identity__meta {
-  color: var(--app-text-muted);
-}
-
 .actions-column {
   width: 180px;
 }
 
 .actions-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 2px;
 }
 
@@ -990,6 +969,10 @@ onMounted(() => {
   .card-toolbar {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .users-search {
+    width: 100%;
   }
 }
 </style>

@@ -342,10 +342,12 @@ watch(visible, (isVisible) => {
 .management-summary > div {
   display: grid;
   gap: 8px;
+  justify-items: start;
+  align-content: start;
   min-width: 0;
 }
 
-.management-summary span,
+.management-summary span:not(.p-tag),
 .reversal-note {
   color: var(--app-text-muted);
 }

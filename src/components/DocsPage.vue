@@ -963,7 +963,7 @@
 }
 
 .docs-section--split {
-  grid-template-columns: 54px minmax(280px, 0.8fr) minmax(340px, 1.2fr);
+  grid-template-columns: 54px minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: start;
 }
 
