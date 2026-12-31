@@ -59,6 +59,14 @@
           </div>
 
           <Message
+            v-if="$route.query.expired && !errorMessages.length"
+            severity="warn"
+            class="form-message"
+          >
+            Sua sessao expirou. Entre novamente.
+          </Message>
+
+          <Message
             v-if="errorMessages.length"
             severity="error"
             class="form-message"

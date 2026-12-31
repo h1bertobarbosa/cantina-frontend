@@ -2,11 +2,21 @@
 import { authHeader } from "../helper/authHeader";
 import { baseUrl } from "../helper/api";
 import store from "../store";
+import router from "../router";
+
+// No login, 401 significa senha errada, e nao sessao expirada
+function isSessionExpired(url, response) {
+  return response.status === 401 && url !== `${baseUrl}/signin`;
+}
 
 async function fetchWithLoading(url, options) {
   store.dispatch("startLoading");
   try {
     const response = await fetch(url, options);
+    if (isSessionExpired(url, response)) {
+      localStorage.removeItem("accessToken");
+      router.push({ path: "/signin", query: { expired: "1" } });
+    }
     return response;
   } catch (error) {
     return Promise.reject(error);
