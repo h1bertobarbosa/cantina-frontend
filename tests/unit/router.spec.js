@@ -59,10 +59,19 @@ describe("router", () => {
   it("quem não tem acesso à auditoria volta para o painel", async () => {
     localStorage.setItem(
       "accessToken",
-      tokenOf({ email: "ana@email.com", exp: inOneHour() })
+      tokenOf({ role: "admin", exp: inOneHour() })
     );
 
     expect(await go("/dashboard/audit")).toBe("/dashboard");
+  });
+
+  it("o auditor abre a auditoria", async () => {
+    localStorage.setItem(
+      "accessToken",
+      tokenOf({ role: "auditor", exp: inOneHour() })
+    );
+
+    expect(await go("/dashboard/audit")).toBe("/dashboard/audit");
   });
 
   it("a raiz leva para a entrada e a sessão expirada chega na URL", async () => {

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
 
@@ -5,6 +6,9 @@ import { defineConfig } from "vitest/config";
 process.env.TZ = "America/Sao_Paulo";
 
 export default defineConfig({
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+  },
   plugins: [vue()],
   test: {
     environment: "jsdom",
