@@ -49,13 +49,6 @@
                 Use seu e-mail principal para acessar o dashboard.
               </p>
             </div>
-
-            <Button
-              class="auth-link-btn"
-              label="Criar conta"
-              variant="text"
-              @click="$router.push('/signup')"
-            />
           </div>
 
           <Message

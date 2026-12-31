@@ -65,17 +65,16 @@ describe("router", () => {
     expect(await go("/docs")).toBe("/docs");
   });
 
-  it("quem não tem acesso à auditoria volta para o painel", async () => {
-    setAccessToken(tokenOf({ role: "admin", exp: inOneHour() }));
+  it.each(["/dashboard/audit", "/dashboard/invites"])(
+    "%s só abre para o auditor",
+    async (path) => {
+      setAccessToken(tokenOf({ role: "admin", exp: inOneHour() }));
+      expect(await go(path)).toBe("/dashboard");
 
-    expect(await go("/dashboard/audit")).toBe("/dashboard");
-  });
-
-  it("o auditor abre a auditoria", async () => {
-    setAccessToken(tokenOf({ role: "auditor", exp: inOneHour() }));
-
-    expect(await go("/dashboard/audit")).toBe("/dashboard/audit");
-  });
+      setAccessToken(tokenOf({ role: "auditor", exp: inOneHour() }));
+      expect(await go(path)).toBe(path);
+    }
+  );
 
   it("a raiz leva para a entrada e a sessão expirada chega na URL", async () => {
     expect(await go("/")).toBe("/signin");

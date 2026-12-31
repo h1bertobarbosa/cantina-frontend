@@ -177,6 +177,7 @@ const navigationItems = computed(() => (
   canViewAudit(currentUser.value)
     ? [
       ...baseNavigationItems,
+      { label: 'Convites', to: '/dashboard/invites', icon: 'pi-link' },
       { label: 'Auditoria', to: '/dashboard/audit', icon: 'pi-shield' },
     ]
     : baseNavigationItems
@@ -218,6 +219,12 @@ const pageContextMap = [
     eyebrow: 'Acesso',
     title: 'Usuários',
     description: 'Gerencie usuários da conta.',
+  },
+  {
+    match: (path) => path.startsWith('/dashboard/invites'),
+    eyebrow: 'Acesso',
+    title: 'Convites',
+    description: 'Gere links de cadastro para novas empresas.',
   },
   {
     match: (path) => path.startsWith('/dashboard/audit'),
