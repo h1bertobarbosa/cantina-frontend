@@ -42,6 +42,7 @@ jobs:
       - run: npm ci
       # sem --no-fix o vue-cli altera os arquivos em vez de apenas verificar
       - run: npx vue-cli-service lint --no-fix
+      - run: npm test
       - run: npm run build
         env:
           VUE_APP_BACKEND_BASE_URL: ${{ env.API_URL }}
