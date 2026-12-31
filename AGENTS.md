@@ -23,6 +23,7 @@
 | `src/helper/api.js` | Exporta `baseUrl` a partir de `process.env.VUE_APP_BACKEND_BASE_URL`. |
 | `src/helper/authHeader.js` | Monta header `Authorization: Bearer <token>` a partir do `localStorage`. |
 | `src/layouts/DashboardLayout.vue` | Layout autenticado: sidebar, drawer mobile, toolbar, navegação e logout. Envolve todas as rotas `/dashboard/*`. |
+| `vue.config.js` | Configuração do build. Define `VUE_APP_VERSION`, exibida no rodapé: a tag no deploy (informada por `deploy.yml` e `docker/Dockerfile`) ou `dev@<commit>` fora dele. |
 | `src/components/*Page.vue`, `SignIn.vue`, `SignUp.vue`, `ChargeHistory.vue`, `DashBoard.vue` | Uma "página" por feature de negócio (Clientes, Produtos, Vendas, Faturas, Usuários, Dashboard, Login/Cadastro, Histórico). Cada uma é autocontida (fetch, validação, CRUD, layout). |
 | `src/components/billings/` | Diálogos de `Billings.vue`. Cada um usa `v-model:visible`, recebe os dados por props e cuida do próprio carregamento, formulário e erros. Os que gravam emitem um evento (ex.: `paid`, `deleted`, `created`) para a página recarregar a lista. `BillingManagementDialog` é dono do extrato e usa `BillingEntryForm` (crédito, débito e venda) e `BillingReversalDialog`; depois de cada lançamento ou estorno ele recarrega o extrato e, se falhar, bloqueia novos lançamentos. `OverpaymentConfirm` pede confirmação quando um pagamento ou crédito passa do saldo. |
 | `src/components/NotFoundPage.vue` | Página não encontrada, para qualquer endereço sem rota. |

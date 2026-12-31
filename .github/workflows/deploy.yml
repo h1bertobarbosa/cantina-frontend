@@ -72,7 +72,9 @@ jobs:
           file: docker/Dockerfile
           pull: true
           push: true
-          build-args: VUE_APP_BACKEND_BASE_URL=${{ env.API_URL }}
+          build-args: |
+            VUE_APP_BACKEND_BASE_URL=${{ env.API_URL }}
+            VUE_APP_VERSION=${{ github.ref_name }}
           tags: ${{ env.IMAGE }}:${{ github.ref_name }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha
@@ -84,6 +86,7 @@ jobs:
           docker run -d --name web -p 8080:8080 "$IMAGE:$GITHUB_REF_NAME"
           curl -fsS --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/ | grep -q 'id="app"'
           docker exec web grep -rqF "$API_URL" /usr/share/nginx/html/js
+          docker exec web grep -rqF "$GITHUB_REF_NAME" /usr/share/nginx/html/js
           docker rm -f web
 
       - name: Deploy na VPS

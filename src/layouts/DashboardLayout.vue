@@ -137,6 +137,7 @@
 
       <footer class="dashboard-footer">
         <span>©{{ new Date().getFullYear() }} Consolidated Technology</span>
+        <span>{{ appVersion }}</span>
       </footer>
     </main>
   </div>
@@ -155,6 +156,7 @@ const route = useRoute();
 const router = useRouter();
 
 const mobileDrawerVisible = ref(false);
+const appVersion = process.env.VUE_APP_VERSION;
 const auditAllowedEmail = 'humberto.obarbosa@gmail.com';
 
 const baseNavigationItems = [
@@ -446,7 +448,9 @@ const logout = () => {
 
 .dashboard-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 4px 12px;
   padding: 18px 6px 8px;
   color: var(--app-text-muted);
   font-size: 0.84rem;
