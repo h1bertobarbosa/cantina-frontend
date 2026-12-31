@@ -66,6 +66,7 @@
       v-show="isMutable && !loading"
       v-model:saving="saving"
       :billing="ledger.billing"
+      :open-amount="ledger.openAmount"
       :consumers="consumers"
       :products="products"
       :loading-products="loadingProducts"
