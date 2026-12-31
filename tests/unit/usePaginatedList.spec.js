@@ -151,6 +151,16 @@ describe("usePaginatedList", () => {
     expect(list.errorMessages.value).toEqual([]);
   });
 
+  it("nao mostra a mensagem tecnica quando falta conexao", async () => {
+    apiService.get.mockRejectedValue(new TypeError("Failed to fetch"));
+    const list = setup();
+
+    await list.load();
+
+    expect(list.errorMessages.value).toEqual(["Falha ao listar."]);
+    expect(list.loading.value).toBe(false);
+  });
+
   it("volta uma pagina ao remover o unico item dela", async () => {
     apiService.get.mockResolvedValue(pageOf(["a"], { page: 3, total: 21 }));
     const list = setup();
