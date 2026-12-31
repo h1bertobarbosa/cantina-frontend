@@ -87,6 +87,34 @@
         </div>
       </div>
 
+      <Message
+        v-if="overpaidAmount > 0"
+        severity="warn"
+        class="dialog-message"
+      >
+        <div class="overpayment">
+          <span>
+            O valor passa do saldo em <strong>{{ currency(overpaidAmount) }}</strong>.
+            A diferenca ficara como credito do cliente.
+          </span>
+          <div class="overpayment__confirm">
+            <Checkbox
+              v-model="form.overpaymentConfirmed"
+              input-id="billing-pay-overpayment"
+              binary
+              :invalid="Boolean(formErrors.overpayment)"
+            />
+            <label for="billing-pay-overpayment">Confirmo o pagamento acima do saldo</label>
+          </div>
+          <small
+            v-if="formErrors.overpayment"
+            class="field-error"
+          >
+            {{ formErrors.overpayment }}
+          </small>
+        </div>
+      </Message>
+
       <div class="dialog-actions">
         <Button
           label="Cancelar"
@@ -106,14 +134,15 @@
 </template>
 
 <script setup>
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import Button from 'primevue/button';
+import Checkbox from 'primevue/checkbox';
 import Dialog from 'primevue/dialog';
 import InputNumber from 'primevue/inputnumber';
 import Message from 'primevue/message';
 import Select from 'primevue/select';
 import { apiService } from '../../services/apiService';
-import { currency, receivedPaymentMethodOptions } from '../../utils/billingDisplay';
+import { currency, getOverpaidAmount, receivedPaymentMethodOptions } from '../../utils/billingDisplay';
 import { handleCurrencyDecimalKey } from '../../utils/currencyInput';
 import { normalizeMessages } from '../../utils/normalizeMessages';
 
@@ -128,19 +157,24 @@ const emit = defineEmits(['paid']);
 const form = reactive({
   paymentMethod: null,
   amount: null,
+  overpaymentConfirmed: false,
 });
 
 const formErrors = reactive({
   paymentMethod: '',
   amount: '',
+  overpayment: '',
 });
 
 const saving = ref(false);
 const errorMessages = ref([]);
 
+const overpaidAmount = computed(() => getOverpaidAmount(form.amount, props.billing.amount));
+
 const resetFormErrors = () => {
   formErrors.paymentMethod = '';
   formErrors.amount = '';
+  formErrors.overpayment = '';
 };
 
 const validateForm = () => {
@@ -154,12 +188,17 @@ const validateForm = () => {
     formErrors.amount = 'Informe um valor maior que zero.';
   }
 
-  return !formErrors.paymentMethod && !formErrors.amount;
+  if (overpaidAmount.value > 0 && !form.overpaymentConfirmed) {
+    formErrors.overpayment = 'Confirme para pagar acima do saldo.';
+  }
+
+  return !formErrors.paymentMethod && !formErrors.amount && !formErrors.overpayment;
 };
 
 const resetForm = () => {
   form.paymentMethod = null;
   form.amount = Number(props.billing.amount || 0);
+  form.overpaymentConfirmed = false;
   errorMessages.value = [];
   resetFormErrors();
 };
@@ -197,6 +236,12 @@ const payBilling = async () => {
     saving.value = false;
   }
 };
+
+// A confirmacao vale so para o valor que estava na tela
+watch(() => form.amount, () => {
+  form.overpaymentConfirmed = false;
+  formErrors.overpayment = '';
+});
 
 watch(visible, (isVisible) => {
   if (isVisible) resetForm();
@@ -239,6 +284,19 @@ watch(visible, (isVisible) => {
 .form-grid {
   display: grid;
   gap: 16px;
+}
+
+.overpayment {
+  display: grid;
+  gap: 10px;
+  color: var(--app-text);
+  font-weight: 400;
+}
+
+.overpayment__confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .field-block {
