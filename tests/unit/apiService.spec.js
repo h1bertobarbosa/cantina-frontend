@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiService } from "../../src/services/apiService";
+import { getAccessToken, setAccessToken } from "../../src/services/session";
 import router from "../../src/router";
 import store from "../../src/store";
 
@@ -14,7 +15,7 @@ function stubFetch(status) {
 describe("apiService", () => {
   beforeEach(() => {
     router.push.mockClear();
-    localStorage.setItem("accessToken", "abc");
+    setAccessToken("abc");
   });
 
   it("get chama a URL do backend com o token", async () => {
@@ -41,25 +42,64 @@ describe("apiService", () => {
     }
   );
 
-  it("401 encerra a sessao e volta ao login", async () => {
-    stubFetch(401);
-
-    await apiService.get("/clients");
-
-    expect(localStorage.getItem("accessToken")).toBeNull();
-    expect(router.push).toHaveBeenCalledWith({
-      path: "/signin",
-      query: { expired: "1" },
+  describe("401", () => {
+    const json = (status, body) => ({
+      status,
+      ok: status < 400,
+      json: async () => body,
     });
-  });
 
-  it("401 no login significa senha errada e nao redireciona", async () => {
-    stubFetch(401);
+    it("renova a sessao uma vez e repete as requisicoes", async () => {
+      const fetchMock = vi.fn(async (url, { headers }) => {
+        if (url.endsWith("/auth/refresh")) {
+          return json(200, { accessToken: "novo" });
+        }
+        return json(headers.Authorization === "Bearer novo" ? 200 : 401);
+      });
+      vi.stubGlobal("fetch", fetchMock);
 
-    await apiService.post("/signin", {});
+      const responses = await Promise.all([
+        apiService.get("/clients"),
+        apiService.post("/sales", { id: 1 }),
+      ]);
 
-    expect(localStorage.getItem("accessToken")).toBe("abc");
-    expect(router.push).not.toHaveBeenCalled();
+      expect(responses.map(({ status }) => status)).toEqual([200, 200]);
+      const urls = fetchMock.mock.calls.map(([url]) => url);
+      expect(urls.filter((url) => url.endsWith("/auth/refresh"))).toHaveLength(1);
+      expect(fetchMock.mock.calls.at(-1)[1].body).toBe('{"id":1}');
+      expect(router.push).not.toHaveBeenCalled();
+    });
+
+    it("volta ao login quando a sessao acabou", async () => {
+      stubFetch(401);
+
+      await apiService.get("/clients");
+
+      expect(getAccessToken()).toBeNull();
+      expect(router.push).toHaveBeenCalledWith({
+        path: "/signin",
+        query: { expired: "1" },
+      });
+    });
+
+    it("nao encerra a sessao se a renovacao falhar por outro motivo", async () => {
+      vi.stubGlobal("fetch", async (url) =>
+        json(url.endsWith("/auth/refresh") ? 503 : 401)
+      );
+
+      await expect(apiService.get("/clients")).rejects.toThrow("503");
+      expect(getAccessToken()).toBe("abc");
+      expect(router.push).not.toHaveBeenCalled();
+    });
+
+    it("no login significa senha errada e nao redireciona", async () => {
+      const fetchMock = stubFetch(401);
+
+      await apiService.post("/signin", {});
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(router.push).not.toHaveBeenCalled();
+    });
   });
 
   it("liga o loading durante a requisicao e desliga mesmo com falha de rede", async () => {

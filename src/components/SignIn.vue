@@ -149,6 +149,7 @@ import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Password from 'primevue/password';
 import { apiService } from '../services/apiService';
+import { setAccessToken } from '../services/session';
 import { normalizeMessages } from '../utils/normalizeMessages';
 
 export default {
@@ -217,7 +218,7 @@ export default {
           return;
         }
 
-        localStorage.setItem('accessToken', responseData.accessToken);
+        setAccessToken(responseData.accessToken);
         this.$router?.push('/dashboard');
       } catch (error) {
         console.error('Login API Error:', error);

@@ -1,29 +1,7 @@
 import { createWebHistory, createRouter, START_LOCATION } from "vue-router";
-import { jwtDecode } from "jwt-decode";
+import { getSessionUser, hasActiveSession } from "../services/session";
 import { openPage } from "../utils/openPage";
 import { canViewAudit } from "../utils/userRoles";
-
-const getTokenUser = () => {
-  const accessToken = localStorage.getItem("accessToken");
-
-  if (!accessToken) {
-    return null;
-  }
-
-  try {
-    const user = jwtDecode(accessToken);
-
-    if (user.exp && user.exp * 1000 <= Date.now()) {
-      localStorage.removeItem("accessToken");
-      return null;
-    }
-
-    return user;
-  } catch (error) {
-    localStorage.removeItem("accessToken");
-    return null;
-  }
-};
 
 const routes = [
   {
@@ -119,17 +97,25 @@ router.onError((error, to, from) => {
   }
 });
 
-router.beforeEach((to) => {
+const canEnter = async () => {
+  try {
+    return await hasActiveSession();
+  } catch (error) {
+    console.error("Erro ao renovar a sessão:", error);
+    return false;
+  }
+};
+
+router.beforeEach(async (to) => {
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
   const requiresAudit = to.matched.some((record) => record.meta.requiresAudit);
-  const user = requiresAuth ? getTokenUser() : null;
 
-  if (requiresAuth && !user) {
+  if (requiresAuth && !(await canEnter())) {
     // Se a rota requer autenticação e o usuário não está logado
     return "/signin";
   }
 
-  if (requiresAudit && !canViewAudit(user)) {
+  if (requiresAudit && !canViewAudit(getSessionUser())) {
     return "/dashboard";
   }
 });

@@ -1,5 +1,7 @@
+import { getAccessToken } from '../services/session';
+
 export function authHeader() {
-  const token = localStorage.getItem('accessToken');
+  const token = getAccessToken();
 
   if (token) {
     return {

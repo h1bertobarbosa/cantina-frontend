@@ -5,7 +5,7 @@
 * **Linguagem:** JavaScript (ES2021+), sem TypeScript.
 * **Runtime:** SPA client-side, Vue CLI 5 (`@vue/cli-service`) + webpack.
 * **Frameworks principais:** Vue 3 (Composition API), Vue Router 5, Vuex 4, PrimeVue 4 (`@primeuix/themes` preset Aura) + PrimeIcons.
-* **Persistência:** nenhuma local — toda a persistência é remota via API REST consumida por `fetch` (`src/services/apiService.js`). Autenticação por JWT em `localStorage` (`accessToken`).
+* **Persistência:** nenhuma local — toda a persistência é remota via API REST consumida por `fetch` (`src/services/apiService.js`). O token de acesso fica só em memória (`src/services/session.js`); a sessão é renovada por um cookie `HttpOnly`.
 * **Testes:** Vitest + jsdom, em `tests/unit/` (ver seção 8).
 * **Skills:** guias de boas práticas de Vue em `.agents/skills/` — veja na seção 12 qual ler antes de cada tarefa.
 * **Arquitetura:** monólito frontend simples, "page component" por feature — não segue Clean Architecture/MVC formal. Cada tela em `src/components/*Page.vue` (ou equivalente) contém template, estado, chamadas de API e estilos no mesmo arquivo (Single-File Component). Não há camada de "service"/"repository" por entidade — todas as páginas chamam `apiService` diretamente com endpoints REST hardcoded inline.
@@ -17,11 +17,12 @@
 | --- | --- |
 | `src/main.js` | Bootstrap da aplicação: registra Vuex, Router, PrimeVue (tema Aura), ToastService, VueTheMask, diretiva `v-maska` e CSS global. |
 | `src/App.vue` | Shell raiz: `GlobalLoading`, `Toast` global e `RouterView`. |
-| `src/router/index.js` | Definição de rotas, guard de autenticação (`requiresAuth`, checa `localStorage.accessToken`), posição da rolagem e recarga da página quando o arquivo de uma tela não existe mais (aba aberta durante um deploy). |
+| `src/router/index.js` | Definição de rotas, guard de autenticação (`requiresAuth`, via `hasActiveSession`), posição da rolagem e recarga da página quando o arquivo de uma tela não existe mais (aba aberta durante um deploy). |
 | `src/store/index.js` | Vuex — hoje só controla um contador global de loading (`isLoading`). |
 | `src/services/apiService.js` | Wrapper único de `fetch` (get/post/put/patch/delete) que injeta header de auth e dispara loading global. Ponto central de acesso à API. |
 | `src/helper/api.js` | Exporta `baseUrl` a partir de `process.env.VUE_APP_BACKEND_BASE_URL`. |
-| `src/helper/authHeader.js` | Monta header `Authorization: Bearer <token>` a partir do `localStorage`. |
+| `src/helper/authHeader.js` | Monta header `Authorization: Bearer <token>` a partir de `src/services/session.js`. |
+| `src/services/session.js` | Sessão: token de acesso em memória, `getSessionUser`, renovação (`refreshSession`, compartilhada entre requisições simultâneas) e saída (`closeSession`). |
 | `src/layouts/DashboardLayout.vue` | Layout autenticado: sidebar, drawer mobile, toolbar, navegação e logout. Envolve todas as rotas `/dashboard/*`. |
 | `vue.config.js` | Configuração do build. Define `VUE_APP_VERSION`, exibida no rodapé: a tag no deploy (informada por `deploy.yml` e `docker/Dockerfile`) ou `dev@<commit>` fora dele. |
 | `src/components/*Page.vue`, `SignIn.vue`, `SignUp.vue`, `ChargeHistory.vue`, `DashBoard.vue` | Uma "página" por feature de negócio (Clientes, Produtos, Vendas, Faturas, Usuários, Dashboard, Login/Cadastro, Histórico). Cada uma é autocontida (fetch, validação, CRUD, layout). |
@@ -54,8 +55,8 @@ Não há camada intermediária de serviço por domínio (ex.: não existe `clien
 Regras de dependência observadas:
 * Componentes de página importam de `services/`, `helper/`, `utils/`, `directives/` — nunca o inverso.
 * `apiService.js` depende de `helper/authHeader.js`, `helper/api.js` e `store/index.js` (para o loading global). Não deve haver chamadas `fetch` diretas fora de `apiService` (ver seção 6).
-* O router (`router/index.js`) é a única fonte de verdade sobre quais rotas exigem autenticação (`meta.requiresAuth`); a checagem usa `localStorage.accessToken` diretamente (não usa Vuex/estado reativo de auth).
-* Não existe um módulo Vuex de autenticação — estado de sessão vive inteiramente em `localStorage` e é decodificado sob demanda com `jwt-decode` (ver `DashboardLayout.vue`, `UsersPage.vue`).
+* O router (`router/index.js`) é a única fonte de verdade sobre quais rotas exigem autenticação (`meta.requiresAuth`); a checagem usa `hasActiveSession`, que renova a sessão quando o token falta ou expirou.
+* Não existe um módulo Vuex de autenticação — o estado de sessão vive em `src/services/session.js`; use `getSessionUser()` nas telas.
 
 ## 4. Convenções de Código
 
@@ -106,7 +107,7 @@ Regras de dependência observadas:
 
 ### Persistência
 
-* Único dado persistido no client é `accessToken` em `localStorage` (setado em `SignIn.vue`/removido em `DashboardLayout.vue` no logout). Não use `sessionStorage`, cookies ou outro mecanismo sem justificativa — o padrão é `localStorage`.
+* Nada é persistido pelo JavaScript. Não guarde tokens em `localStorage` ou `sessionStorage`: ficariam expostos em caso de XSS.
 
 ### Assincronismo
 
@@ -229,7 +230,6 @@ Não há comandos de `typecheck` ou `format` definidos em `package.json` — nã
 * `src/components/SignIn.vue` e `SignUp.vue` ainda usam Options API — trate como candidatos a migração oportunista, não como padrão a seguir.
 * Nomes de parâmetros de query (`sortBy` vs `orderBy`) variam por endpoint — sempre confira o contrato real do backend antes de assumir um nome.
 * Os testes automatizados cobrem só parte dos diálogos de Faturas, nenhuma página, e não há typecheck — qualquer alteração de tela depende de validação manual cuidadosa no navegador.
-* O guard de autenticação do router (`router/index.js`) só verifica a *presença* do token em `localStorage`, não sua validade/expiração — decodificação e tratamento de token expirado/inválido ficam a cargo de cada componente (`DashboardLayout.vue`, `UsersPage.vue` usam `jwt-decode` individualmente).
 
 ## 12. Skills do Projeto
 

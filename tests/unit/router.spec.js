@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import router from "../../src/router";
+import { setAccessToken } from "../../src/services/session";
 import { openPage } from "../../src/utils/openPage";
 
 vi.mock("../../src/utils/openPage", () => ({ openPage: vi.fn() }));
@@ -20,7 +21,8 @@ describe("router", () => {
     window.scrollTo = vi.fn();
     openPage.mockClear();
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    localStorage.clear();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ status: 401 }));
+    setAccessToken(null);
     await router.push("/signup");
   });
 
@@ -37,39 +39,40 @@ describe("router", () => {
     }
   );
 
-  it.each([
-    ["expirado", () => tokenOf({ email: "ana@email.com", exp: 1 })],
-    ["inválido", () => "abc"],
-  ])("token %s é removido e vai para a entrada", async (name, token) => {
-    localStorage.setItem("accessToken", token());
+  it("renova a sessão ao recarregar ou com o token expirado", async () => {
+    for (const token of [null, tokenOf({ exp: 1 })]) {
+      setAccessToken(token);
+      fetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ accessToken: tokenOf({ exp: inOneHour() }) }),
+      });
+
+      expect(await go("/docs")).toBe("/docs");
+      await router.push("/signup");
+    }
+  });
+
+  it("sem conexão para renovar, vai para a entrada", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fetch.mockRejectedValueOnce(new Error("offline"));
 
     expect(await go("/dashboard")).toBe("/signin");
-    expect(localStorage.getItem("accessToken")).toBeNull();
   });
 
   it("com login, abre as telas do painel", async () => {
-    localStorage.setItem(
-      "accessToken",
-      tokenOf({ email: "ana@email.com", exp: inOneHour() })
-    );
+    setAccessToken(tokenOf({ email: "ana@email.com", exp: inOneHour() }));
 
     expect(await go("/docs")).toBe("/docs");
   });
 
   it("quem não tem acesso à auditoria volta para o painel", async () => {
-    localStorage.setItem(
-      "accessToken",
-      tokenOf({ role: "admin", exp: inOneHour() })
-    );
+    setAccessToken(tokenOf({ role: "admin", exp: inOneHour() }));
 
     expect(await go("/dashboard/audit")).toBe("/dashboard");
   });
 
   it("o auditor abre a auditoria", async () => {
-    localStorage.setItem(
-      "accessToken",
-      tokenOf({ role: "auditor", exp: inOneHour() })
-    );
+    setAccessToken(tokenOf({ role: "auditor", exp: inOneHour() }));
 
     expect(await go("/dashboard/audit")).toBe("/dashboard/audit");
   });

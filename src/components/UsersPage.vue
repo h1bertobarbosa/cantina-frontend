@@ -478,7 +478,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import Avatar from 'primevue/avatar';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -493,9 +493,9 @@ import Paginator from 'primevue/paginator';
 import Password from 'primevue/password';
 import Select from 'primevue/select';
 import Tag from 'primevue/tag';
-import { jwtDecode } from 'jwt-decode';
 import { usePaginatedList } from '@/composables/usePaginatedList';
 import { apiService } from '@/services/apiService';
+import { getSessionUser } from '@/services/session';
 import { formatDateTimeLabel } from '@/utils/formatDate';
 import { getInitials } from '@/utils/getInitials';
 import { normalizeMessages } from '@/utils/normalizeMessages';
@@ -545,8 +545,8 @@ const userToDeleteId = ref(null);
 const dialogErrorMessages = ref([]);
 const passwordErrorMessages = ref([]);
 
-const currentUserId = ref(null);
-const canManage = ref(false);
+const currentUserId = computed(() => getSessionUser()?.sub);
+const canManage = computed(() => canManageUsers(getSessionUser()));
 
 const userFormErrors = reactive({
   name: '',
@@ -830,25 +830,7 @@ const executeDelete = async () => {
   }
 };
 
-const loadCurrentUserId = () => {
-  const accessToken = localStorage.getItem('accessToken');
-
-  if (!accessToken) {
-    currentUserId.value = null;
-    return;
-  }
-
-  try {
-    const decodedToken = jwtDecode(accessToken);
-    currentUserId.value = decodedToken.sub || null;
-    canManage.value = canManageUsers(decodedToken);
-  } catch (error) {
-    currentUserId.value = null;
-  }
-};
-
 onMounted(() => {
-  loadCurrentUserId();
   fetchUsers();
 });
 </script>
