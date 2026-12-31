@@ -151,6 +151,14 @@
         />
       </div>
     </template>
+    <OverpaymentConfirm
+      v-model="form.confirmedOverpayment"
+      :amount="overpaidAmount"
+      input-id="management-overpayment"
+      label="Confirmo o credito acima do saldo"
+      :error="overpaymentError"
+      :disabled="saving"
+    />
     <Message
       v-if="errorMessages.length"
       severity="error"
@@ -178,15 +186,17 @@ import Message from 'primevue/message';
 import Select from 'primevue/select';
 import SelectButton from 'primevue/selectbutton';
 import { apiService } from '../../services/apiService';
-import { currency, receivedPaymentMethodOptions } from '../../utils/billingDisplay';
+import { currency, getOverpaidAmount, receivedPaymentMethodOptions } from '../../utils/billingDisplay';
 import { handleCurrencyDecimalKey } from '../../utils/currencyInput';
 import { getTodayString } from '../../utils/formatDate';
 import { normalizeMessages } from '../../utils/normalizeMessages';
+import OverpaymentConfirm from './OverpaymentConfirm.vue';
 
 const saving = defineModel('saving', { type: Boolean, default: false });
 
 const props = defineProps({
   billing: { type: Object, required: true },
+  openAmount: { type: Number, required: true },
   consumers: { type: Array, required: true },
   products: { type: Array, required: true },
   loadingProducts: { type: Boolean, default: false },
@@ -207,8 +217,15 @@ const form = reactive({
   paymentMethod: 'PIX',
   description: '',
   purchaseDate: getTodayString(),
+  confirmedOverpayment: null,
 });
 const errorMessages = ref([]);
+const overpaymentError = ref('');
+
+// Com saldo credor nao ha saldo a pagar: todo o credito e excedente
+const overpaidAmount = computed(() => (
+  action.value === 'credits' ? getOverpaidAmount(form.amount, Math.max(0, props.openAmount)) : 0
+));
 
 const consumerId = ref(props.billing.clientId);
 const saleItems = ref([]);
@@ -242,13 +259,17 @@ const validateEntry = () => {
   if (!(form.amount > 0)) errorMessages.value.push('Informe um valor maior que zero.');
   if (action.value === 'credits' && !form.paymentMethod) errorMessages.value.push('Selecione o metodo de pagamento.');
   if (action.value === 'debits' && !form.description.trim()) errorMessages.value.push('Informe a descricao.');
+  if (overpaidAmount.value > 0 && form.confirmedOverpayment !== overpaidAmount.value) {
+    overpaymentError.value = 'Confirme para lancar credito acima do saldo.';
+  }
 };
 
 const validateForm = () => {
   errorMessages.value = [];
+  overpaymentError.value = '';
   if (action.value === 'sales') validateSale();
   else validateEntry();
-  return !errorMessages.value.length;
+  return !errorMessages.value.length && !overpaymentError.value;
 };
 
 const buildPayload = () => {
@@ -272,6 +293,7 @@ const buildPayload = () => {
 const resetEntry = () => {
   form.amount = null;
   form.description = '';
+  form.confirmedOverpayment = null;
   saleItems.value = [];
   addSaleItem();
 };
@@ -300,6 +322,8 @@ const submitEntry = async () => {
 
 watch(action, (nextAction) => {
   errorMessages.value = [];
+  overpaymentError.value = '';
+  form.confirmedOverpayment = null;
   if (nextAction === 'sales') emit('load-products');
 });
 
