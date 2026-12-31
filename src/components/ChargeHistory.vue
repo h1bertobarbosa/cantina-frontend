@@ -284,8 +284,12 @@ const buildHistoryQuery = () => {
   return params.toString();
 };
 
+// so a resposta da ultima busca pode atualizar a lista
+let latestRequest = 0;
 const fetchRecords = async () => {
+  const request = ++latestRequest;
   if (filters.startDate && filters.endDate && filters.startDate > filters.endDate) {
+    loading.value = false;
     records.value = [];
     pagination.total = 0;
     errorMessages.value = ['A data inicial nao pode ser maior que a data final.'];
@@ -299,6 +303,10 @@ const fetchRecords = async () => {
     const response = await apiService.get(`/clients/charge-logs?${buildHistoryQuery()}`);
     const data = await response.json();
 
+    if (request !== latestRequest) {
+      return;
+    }
+
     if (!response.ok) {
       records.value = [];
       pagination.total = 0;
@@ -311,12 +319,18 @@ const fetchRecords = async () => {
     pagination.perPage = Number(data.meta?.perPage || pagination.perPage);
     pagination.total = Number(data.meta?.total || 0);
   } catch (error) {
+    if (request !== latestRequest) {
+      return;
+    }
+
     console.error('Fetch Charge History Error:', error);
     if (!errorMessages.value.length) {
       errorMessages.value = ['Ocorreu um erro inesperado ao buscar o historico.'];
     }
   } finally {
-    loading.value = false;
+    if (request === latestRequest) {
+      loading.value = false;
+    }
   }
 };
 

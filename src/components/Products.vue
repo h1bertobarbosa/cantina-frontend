@@ -343,6 +343,7 @@ import Message from 'primevue/message';
 import Paginator from 'primevue/paginator';
 import { apiService } from '../services/apiService';
 import { formatDateHour } from '../utils/formatDate';
+import { normalizeMessages } from '../utils/normalizeMessages';
 
 const loading = ref(false);
 const saving = ref(false);
@@ -376,18 +377,6 @@ const formErrors = reactive({
 });
 
 const firstRecordIndex = computed(() => (currentPage.value - 1) * pageSize.value);
-
-const normalizeMessages = (error, fallbackMessage) => {
-  if (Array.isArray(error)) {
-    return error;
-  }
-
-  if (error?.message) {
-    return Array.isArray(error.message) ? error.message : [error.message];
-  }
-
-  return [fallbackMessage];
-};
 
 const resetFormErrors = () => {
   formErrors.name = '';
@@ -451,7 +440,10 @@ const validateForm = () => {
   return !formErrors.name && !formErrors.price;
 };
 
+// so a resposta da ultima busca pode atualizar a lista
+let latestRequest = 0;
 const fetchProducts = async () => {
+  const request = ++latestRequest;
   loading.value = true;
   pageErrorMessages.value = [];
 
@@ -470,6 +462,10 @@ const fetchProducts = async () => {
     const response = await apiService.get(`/products?${params.toString()}`);
     const data = await response.json();
 
+    if (request !== latestRequest) {
+      return;
+    }
+
     if (!response.ok) {
       throw data.message || `Erro ${response.status}: Nao foi possivel buscar os produtos.`;
     }
@@ -479,13 +475,19 @@ const fetchProducts = async () => {
     totalRecords.value = Number(data.meta?.total || 0);
     pageSize.value = Number(data.meta?.perPage || pageSize.value);
   } catch (error) {
+    if (request !== latestRequest) {
+      return;
+    }
+
     console.error('Fetch Products Error:', error);
     pageErrorMessages.value = normalizeMessages(
       error,
       'Ocorreu um erro inesperado ao buscar os produtos.',
     );
   } finally {
-    loading.value = false;
+    if (request === latestRequest) {
+      loading.value = false;
+    }
   }
 };
 

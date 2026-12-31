@@ -737,13 +737,20 @@ const buildSalesQuery = () => {
   return params.toString();
 };
 
+// so a resposta da ultima busca pode atualizar a lista
+let latestRequest = 0;
 const fetchSales = async () => {
+  const request = ++latestRequest;
   loading.value = true;
   errorMessages.value = [];
 
   try {
     const response = await apiService.get(`/sales?${buildSalesQuery()}`);
     const data = await response.json();
+
+    if (request !== latestRequest) {
+      return;
+    }
 
     if (!response.ok) {
       sales.value = [];
@@ -757,12 +764,18 @@ const fetchSales = async () => {
     pagination.perPage = Number(data.meta?.perPage || pagination.perPage);
     pagination.total = Number(data.meta?.total || 0);
   } catch (error) {
+    if (request !== latestRequest) {
+      return;
+    }
+
     console.error('Fetch Sales Error:', error);
     if (!errorMessages.value.length) {
       errorMessages.value = ['Ocorreu um erro inesperado ao buscar as vendas.'];
     }
   } finally {
-    loading.value = false;
+    if (request === latestRequest) {
+      loading.value = false;
+    }
   }
 };
 
@@ -950,6 +963,7 @@ const executeDelete = async () => {
     if (!errorMessages.value.length) {
       errorMessages.value = ['Ocorreu um erro inesperado ao excluir a venda.'];
     }
+    closeDeleteConfirmDialog();
   } finally {
     deleting.value = false;
   }
