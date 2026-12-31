@@ -82,7 +82,7 @@
             <template #body="{ data }">
               <div class="client-cell">
                 <Avatar
-                  :label="getInitials(data.name)"
+                  :label="getInitials(data.name, 'CL')"
                   shape="circle"
                   class="client-cell__avatar"
                 />
@@ -111,7 +111,7 @@
             sortable
           >
             <template #body="{ data }">
-              {{ formatDateWithHour(data.createdAt) }}
+              {{ formatDateTimeLabel(data.createdAt) }}
             </template>
           </Column>
 
@@ -296,11 +296,11 @@
         </div>
         <div class="details-item">
           <span class="details-item__label">Criado em</span>
-          <strong>{{ formatDateWithHour(currentClient.createdAt) }}</strong>
+          <strong>{{ formatDateTimeLabel(currentClient.createdAt) }}</strong>
         </div>
         <div class="details-item">
           <span class="details-item__label">Ultima atualizacao</span>
-          <strong>{{ formatDateWithHour(currentClient.updatedAt) }}</strong>
+          <strong>{{ formatDateTimeLabel(currentClient.updatedAt) }}</strong>
         </div>
         <div class="details-item">
           <span class="details-item__label">Responsavel financeiro</span>
@@ -519,7 +519,8 @@ import Select from 'primevue/select';
 import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
 import { vMaska } from '../directives/maska';
-import { formatDateHour } from '../utils/formatDate';
+import { formatDateTimeLabel } from '../utils/formatDate';
+import { getInitials } from '../utils/getInitials';
 import { normalizeMessages } from '../utils/normalizeMessages';
 
 const {
@@ -627,27 +628,6 @@ const validateForm = () => {
   }
 
   return !formErrors.name && !formErrors.phone && !formErrors.email;
-};
-
-const getInitials = (value) => (
-  String(value || '')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'CL'
-);
-
-const formatDateWithHour = (dateString) => {
-  if (!dateString) {
-    return 'N/A';
-  }
-
-  try {
-    return formatDateHour(dateString);
-  } catch (error) {
-    return dateString;
-  }
 };
 
 const openAddClientDialog = () => {

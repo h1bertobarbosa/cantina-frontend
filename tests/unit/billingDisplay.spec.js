@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  currency,
   formatAmount,
-  formatDateTimeLabel,
   getBillingStatusMeta,
   getOverpaidAmount,
   getPaymentMethodText,
@@ -12,12 +10,6 @@ import {
 const plain = (text) => text.replace(/\u00a0/g, " ");
 
 describe("billingDisplay", () => {
-  it("formata moeda e trata valor ausente ou invalido como zero", () => {
-    expect(plain(currency(1234.5))).toBe("R$ 1.234,50");
-    expect(plain(currency(null))).toBe("R$ 0,00");
-    expect(plain(currency("abc"))).toBe("R$ 0,00");
-  });
-
   it("mostra credito como negativo, sem inverter o que ja e negativo", () => {
     expect(plain(formatAmount(10, "CREDIT"))).toBe("-R$ 10,00");
     expect(plain(formatAmount(-10, "CREDIT"))).toBe("-R$ 10,00");
@@ -44,10 +36,5 @@ describe("billingDisplay", () => {
     expect(getPaymentMethodText("CASH")).toBe("Dinheiro");
     expect(getPaymentMethodText("OUTRO")).toBe("OUTRO");
     expect(getPaymentMethodText(null)).toBe("N/A");
-  });
-
-  it("usa o texto alternativo quando nao ha data", () => {
-    expect(formatDateTimeLabel(null, "Nao pago")).toBe("Nao pago");
-    expect(formatDateTimeLabel(undefined)).toBe("N/A");
   });
 });

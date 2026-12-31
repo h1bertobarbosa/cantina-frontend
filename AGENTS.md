@@ -30,9 +30,12 @@
 | `src/composables/useDisplay.js` | Composable de breakpoint (`mobile`, `smAndDown`, `mdAndUp`) baseado em `window.innerWidth`. |
 | `src/plugins/vuetify.js` | Shim que expõe `$vuetify.display` via `globalProperties` — não é o pacote Vuetify real (não está em `package.json`). Resquício de uma migração. |
 | `src/directives/maska.js` | Diretiva customizada `v-maska` para máscara de telefone (não é o pacote `vue-the-mask`, embora `vue-the-mask` também esteja registrado globalmente em `main.js`). |
-| `src/utils/formatDate.js` | `formatDate` (dd/mm/yyyy) e `formatDateHour` (dd/mm/yyyy HH:mm, locale pt-BR). |
+| `src/utils/formatDate.js` | `formatDate` (dd/mm/yyyy), `formatDateHour` (dd/mm/yyyy HH:mm, locale pt-BR) e `formatDateTimeLabel` (data e hora com texto alternativo para valor vazio ou inválido). |
+| `src/utils/currency.js` | `currency`: valor em reais, com `R$ 0,00` para valor vazio ou inválido. |
+| `src/utils/getInitials.js` | `getInitials(value, fallback)`: iniciais do avatar das listas. |
+| `src/utils/normalizeMessages.js` | `normalizeMessages(error, fallback)`: transforma um erro ou o corpo da resposta em lista de mensagens. |
 | `src/utils/currencyInput.js` | `handleCurrencyDecimalKey`: aceita ponto como vírgula decimal nos `InputNumber` de moeda. |
-| `src/utils/billingDisplay.js` | Exibição de faturas (moeda, valor com sinal, status, método de pagamento e suas opções), usada por `Billings.vue` e seus diálogos. |
+| `src/utils/billingDisplay.js` | Exibição de faturas (valor com sinal, excedente do saldo, status, método de pagamento e suas opções), usada por `Billings.vue` e seus diálogos. |
 | `src/assets/dashboard-theme.css` | Fonte única de verdade para variáveis visuais globais (`--app-*`) e overrides de componentes PrimeVue. |
 | `LAYOUT_RULES.md` | Regras de UI/UX obrigatórias para qualquer tela nova ou refatorada — leia antes de mexer em layout. |
 | `docker/` | `Dockerfile` + `nginx.conf` para build de produção servido via Nginx. |
@@ -80,7 +83,7 @@ Regras de dependência observadas:
 ### Erros
 
 * Toda chamada de API segue o padrão: `try { const response = await apiService.x(...); const data = await response.json(); if (!response.ok) throw data.message || 'mensagem padrão'; ... } catch (error) { console.error('Contexto:', error); errosArray.value = normalizeMessages(error, fallback); } finally { loadingFlag.value = false; }`.
-* Cada página redefine sua própria função `normalizeMessages(errorOrData, fallback)` — é copiada quase identicamente entre páginas (ver seção 6, candidato a extração para `utils/`, mas hoje é o padrão real, não invente uma função compartilhada que não existe).
+* As mensagens passam por `normalizeMessages(errorOrData, fallback)`, de `src/utils/normalizeMessages.js`. Não recrie essa função na página.
 * Erros são exibidos em `<Message severity="error">` com lista (`<ul><li>`), tanto no nível da página (erros gerais) quanto dentro de cada `Dialog` (erros específicos do formulário/ação).
 * Não há error handler global (`app.config.errorHandler`), nem interceptor central de resposta HTTP além do que cada página implementa manualmente.
 
@@ -105,7 +108,7 @@ Regras de dependência observadas:
 * [ ] Toda chamada de API deve passar por `src/services/apiService.js`, nunca `fetch` direto no componente. Referência: `src/services/apiService.js`.
 * [ ] Toda cor, raio de borda, sombra ou fonte que já tenha uma variável `--app-*` equivalente deve usar a variável, não um valor hardcoded. Referência: `src/assets/dashboard-theme.css`, `LAYOUT_RULES.md`.
 * [ ] Siga `LAYOUT_RULES.md` para qualquer alteração visual — ele já documenta a maioria das regras de UI atuais e tem prioridade quando houver dúvida de estilo.
-* [ ] Erros de API devem ser normalizados com uma função local `normalizeMessages` (ou equivalente) e exibidos via `<Message severity="error">`, nunca `alert()`/erro silencioso. Referência: `src/components/billings/BillingPayDialog.vue`.
+* [ ] Erros de API devem ser normalizados com `normalizeMessages`, de `src/utils/normalizeMessages.js`, e exibidos via `<Message severity="error">`, nunca `alert()`/erro silencioso. Referência: `src/components/billings/BillingPayDialog.vue`.
 * [ ] Componentes PrimeVue devem ser importados individualmente por arquivo (`import X from 'primevue/x'`), nunca registrados globalmente fora de `main.js`.
 * [ ] Rotas autenticadas devem ficar sob `/dashboard` (filhas de `DashboardLayout.vue`) com `meta: { requiresAuth: true }` herdado do pai. Referência: `src/router/index.js`.
 * [ ] Ao adicionar item de navegação, atualize `navigationItems` **e** `pageContextMap` em `src/layouts/DashboardLayout.vue` juntos — eles são mantidos manualmente em paralelo e não há teste que garanta consistência entre os dois.
@@ -142,15 +145,13 @@ Regras de dependência observadas:
 
 **Referência do padrão preferido:** uso de `pi pi-*` em qualquer página atual; `src/layouts/DashboardLayout.vue` para toolbar/drawer responsivos com PrimeVue puro.
 
-### `normalizeMessages` e helpers de formatação duplicados por arquivo
+### Funções auxiliares copiadas por arquivo
 
-**Encontrado em:** `src/components/SalesPage.vue`, `UsersPage.vue`, `AuditLogs.vue`, `SignIn.vue`, `SignUp.vue` (`normalizeMessages`); quase todas as páginas (`currency`/`getInitials`)
+**Problema:** `normalizeMessages`, `currency`, `getInitials` e a data com hora já foram copiadas em quase todas as páginas, com pequenas diferenças entre as cópias.
 
-**Problema:** Cada página redefine sua própria função `normalizeMessages`/`normalizeApiMessages` e sua própria função `currency`/`getInitials`, com pequenas variações de assinatura, em vez de reutilizar uma implementação de `src/utils/`.
+**Faça em vez disso:** importe de `src/utils/`. Se uma página precisar de um comportamento próprio, dê outro nome à função local.
 
-**Faça em vez disso:** Este é o padrão real e dominante hoje — não centralize preventivamente numa refatoração isolada não solicitada. Se uma tarefa já exigir tocar em várias dessas páginas, é aceitável extrair `normalizeMessages`, `currency` e `getInitials` para `src/utils/`, mas isso deve ser uma decisão explícita da tarefa, não um efeito colateral.
-
-**Referência do padrão preferido (já centralizado):** `src/utils/formatDate.js` e `src/utils/normalizeMessages.js` (usado por `ClientsPage.vue`, `Products.vue` e os diálogos de `src/components/billings/`), reutilizados corretamente pelas páginas via import.
+**Referência do padrão preferido:** `src/components/ClientsPage.vue`.
 
 ### Query params de paginação/ordenação inconsistentes entre endpoints
 
@@ -181,7 +182,7 @@ Não há fluxos alternativos relevantes (worker/job/CLI) neste repositório — 
 
 ## 8. Estratégia de Testes
 
-Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader`, `billingDisplay`, `currencyInput`, `formatDate`, `normalizeMessages` e `usePaginatedList`; componentes `.vue` ainda não têm testes nem o plugin necessário para carregá-los no Vitest.
+Testes unitários com Vitest + jsdom, em `tests/unit/**/*.spec.js` (configuração em `vitest.config.mjs`). Hoje cobrem `apiService`, `authHeader`, `billingDisplay`, `currency`, `currencyInput`, `formatDate`, `getInitials`, `normalizeMessages` e `usePaginatedList`; componentes `.vue` ainda não têm testes nem o plugin necessário para carregá-los no Vitest.
 
 O workflow `.github/workflows/ci.yml` roda lint, testes e build apenas em PRs (ao abrir e a cada push neles), não no merge. O `deploy.yml` repete essas verificações antes de publicar uma tag.
 

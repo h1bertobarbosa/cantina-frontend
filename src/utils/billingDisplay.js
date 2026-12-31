@@ -1,4 +1,4 @@
-import { formatDateHour } from './formatDate';
+import { currency } from './currency';
 
 const paymentMethodLabelMap = Object.freeze({
   PIX: 'PIX',
@@ -23,17 +23,6 @@ export const receivedPaymentMethodOptions = paymentMethodOptions.filter(
   (option) => option.value !== 'TO_RECEIVE',
 );
 
-export const currency = (value) => {
-  if (value === null || value === undefined || Number.isNaN(Number(value))) {
-    return 'R$ 0,00';
-  }
-
-  return Number(value).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
-};
-
 // Quanto o pagamento passa do saldo, em centavos inteiros para evitar erro de arredondamento
 export const getOverpaidAmount = (amount, balance) => (
   Math.max(0, Math.round(Number(amount || 0) * 100) - Math.round(Number(balance || 0) * 100)) / 100
@@ -47,18 +36,6 @@ export const formatAmount = (amount, type) => {
   }
 
   return currency(normalizedAmount);
-};
-
-export const formatDateTimeLabel = (value, fallback = 'N/A') => {
-  if (!value) {
-    return fallback;
-  }
-
-  try {
-    return formatDateHour(value);
-  } catch (error) {
-    return fallback;
-  }
 };
 
 export const getPaymentMethodText = (methodValue) => (

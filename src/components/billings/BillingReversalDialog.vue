@@ -53,7 +53,7 @@ import Dialog from 'primevue/dialog';
 import Message from 'primevue/message';
 import Textarea from 'primevue/textarea';
 import { apiService } from '../../services/apiService';
-import { currency } from '../../utils/billingDisplay';
+import { currency } from '../../utils/currency';
 import { normalizeMessages } from '../../utils/normalizeMessages';
 
 const visible = defineModel('visible', { type: Boolean, default: false });

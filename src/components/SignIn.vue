@@ -149,6 +149,7 @@ import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Password from 'primevue/password';
 import { apiService } from '../services/apiService';
+import { normalizeMessages } from '../utils/normalizeMessages';
 
 export default {
   name: 'SignIn',
@@ -192,16 +193,6 @@ export default {
       return !errors.email && !errors.password;
     },
 
-    normalizeApiMessages(responseData, fallback) {
-      if (responseData && responseData.message) {
-        return Array.isArray(responseData.message)
-          ? responseData.message
-          : [responseData.message];
-      }
-
-      return [fallback];
-    },
-
     async submitForm() {
       this.errorMessages = [];
 
@@ -219,7 +210,7 @@ export default {
         const responseData = await response.json();
 
         if (!response.ok) {
-          this.errorMessages = this.normalizeApiMessages(
+          this.errorMessages = normalizeMessages(
             responseData,
             `Erro ${response.status}: Falha ao autenticar.`,
           );

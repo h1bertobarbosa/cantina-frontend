@@ -82,7 +82,7 @@
             <template #body="{ data }">
               <div class="product-cell">
                 <Avatar
-                  :label="getInitials(data.name)"
+                  :label="getInitials(data.name, 'PR')"
                   shape="circle"
                   class="product-cell__avatar"
                 />
@@ -111,7 +111,7 @@
             sort-field="created_at"
           >
             <template #body="{ data }">
-              {{ formatDateWithHour(data.createdAt) }}
+              {{ formatDateTimeLabel(data.createdAt) }}
             </template>
           </Column>
 
@@ -274,11 +274,11 @@
         </div>
         <div class="details-item">
           <span class="details-item__label">Criado em</span>
-          <strong>{{ formatDateWithHour(currentProduct.createdAt) }}</strong>
+          <strong>{{ formatDateTimeLabel(currentProduct.createdAt) }}</strong>
         </div>
         <div class="details-item">
           <span class="details-item__label">Ultima atualizacao</span>
-          <strong>{{ formatDateWithHour(currentProduct.updatedAt) }}</strong>
+          <strong>{{ formatDateTimeLabel(currentProduct.updatedAt) }}</strong>
         </div>
       </div>
 
@@ -343,7 +343,9 @@ import Message from 'primevue/message';
 import Paginator from 'primevue/paginator';
 import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
-import { formatDateHour } from '../utils/formatDate';
+import { currency } from '../utils/currency';
+import { formatDateTimeLabel } from '../utils/formatDate';
+import { getInitials } from '../utils/getInitials';
 import { normalizeMessages } from '../utils/normalizeMessages';
 
 const {
@@ -395,40 +397,6 @@ const resetFormErrors = () => {
 
 const resetCurrentProduct = () => {
   Object.assign(currentProduct, getEmptyProduct());
-};
-
-const getInitials = (value) => (
-  String(value || '')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'PR'
-);
-
-const currency = (value) => {
-  const numberValue = Number(value);
-
-  if (Number.isNaN(numberValue)) {
-    return 'R$ 0,00';
-  }
-
-  return numberValue.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
-};
-
-const formatDateWithHour = (dateString) => {
-  if (!dateString) {
-    return 'N/A';
-  }
-
-  try {
-    return formatDateHour(dateString);
-  } catch (error) {
-    return 'Data invalida';
-  }
 };
 
 const validateForm = () => {

@@ -118,7 +118,7 @@
             sort-field="created_at"
           >
             <template #body="{ data }">
-              {{ formatDateLabel(data.created_at) }}
+              {{ formatDateTimeLabel(data.created_at) }}
             </template>
           </Column>
 
@@ -143,7 +143,7 @@
             <template #body="{ data }">
               <div class="audit-user">
                 <Avatar
-                  :label="getInitials(data.user_name || data.user_email)"
+                  :label="getInitials(data.user_name || data.user_email, 'LG')"
                   shape="circle"
                   class="audit-user__avatar"
                 />
@@ -232,7 +232,7 @@
         </div>
         <div class="details-item">
           <span>Data</span>
-          <strong>{{ formatDateLabel(selectedLog.created_at) }}</strong>
+          <strong>{{ formatDateTimeLabel(selectedLog.created_at) }}</strong>
         </div>
       </div>
 
@@ -263,7 +263,9 @@ import Select from 'primevue/select';
 import Tag from 'primevue/tag';
 import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
-import { formatDateHour } from '../utils/formatDate';
+import { formatDateTimeLabel } from '../utils/formatDate';
+import { getInitials } from '../utils/getInitials';
+import { normalizeMessages } from '../utils/normalizeMessages';
 
 const accounts = ref([]);
 const detailsVisible = ref(false);
@@ -303,43 +305,6 @@ const formattedPayload = computed(() => {
 
   return JSON.stringify(selectedLog.value.data || {}, null, 2);
 });
-
-const normalizeMessages = (errorData, fallbackMessage = 'Ocorreu um erro.') => {
-  if (!errorData) {
-    return [fallbackMessage];
-  }
-
-  if (errorData.message) {
-    return Array.isArray(errorData.message) ? errorData.message : [errorData.message];
-  }
-
-  if (typeof errorData === 'string') {
-    return [errorData];
-  }
-
-  return [fallbackMessage];
-};
-
-const formatDateLabel = (value, fallback = 'N/A') => {
-  if (!value) {
-    return fallback;
-  }
-
-  try {
-    return formatDateHour(value);
-  } catch (error) {
-    return fallback;
-  }
-};
-
-const getInitials = (value) => (
-  String(value || '')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'LG'
-);
 
 const fetchAccounts = async () => {
   try {

@@ -120,7 +120,7 @@
             <template #body="{ data }">
               <div class="history-client">
                 <Avatar
-                  :label="getInitials(data.client?.name)"
+                  :label="getInitials(data.client?.name, 'HC')"
                   shape="circle"
                   class="history-client__avatar"
                 />
@@ -155,7 +155,7 @@
             sort-field="created_at"
           >
             <template #body="{ data }">
-              {{ formatDateLabel(data.created_at) }}
+              {{ formatDateTimeLabel(data.created_at) }}
             </template>
           </Column>
         </DataTable>
@@ -188,7 +188,9 @@ import Paginator from 'primevue/paginator';
 import Select from 'primevue/select';
 import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
-import { formatDateHour } from '../utils/formatDate';
+import { currency } from '../utils/currency';
+import { formatDateTimeLabel } from '../utils/formatDate';
+import { getInitials } from '../utils/getInitials';
 
 const clients = ref([]);
 const filters = reactive({
@@ -222,34 +224,6 @@ const {
       : null
   ),
 });
-
-const currency = (value) => (
-  new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(Number(value || 0))
-);
-
-const formatDateLabel = (value, fallback = 'N/A') => {
-  if (!value) {
-    return fallback;
-  }
-
-  try {
-    return formatDateHour(value);
-  } catch (error) {
-    return fallback;
-  }
-};
-
-const getInitials = (value) => (
-  String(value || '')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'HC'
-);
 
 const fetchClients = async () => {
   try {

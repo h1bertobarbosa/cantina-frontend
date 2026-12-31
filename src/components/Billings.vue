@@ -142,7 +142,7 @@
             <template #body="{ data }">
               <div class="billing-client">
                 <Avatar
-                  :label="getInitials(data.clientName)"
+                  :label="getInitials(data.clientName, 'FT')"
                   shape="circle"
                   class="billing-client__avatar"
                 />
@@ -353,14 +353,15 @@ import Tag from 'primevue/tag';
 import { usePaginatedList } from '../composables/usePaginatedList';
 import { apiService } from '../services/apiService';
 import {
-  currency,
-  formatDateTimeLabel,
   getBillingStatusKey,
   getBillingStatusMeta,
   getPaymentMethodSeverity,
   getPaymentMethodText,
   paymentMethodOptions,
 } from '../utils/billingDisplay';
+import { currency } from '../utils/currency';
+import { formatDateTimeLabel } from '../utils/formatDate';
+import { getInitials } from '../utils/getInitials';
 import BillingCreateDialog from './billings/BillingCreateDialog.vue';
 import BillingDeleteDialog from './billings/BillingDeleteDialog.vue';
 import BillingDetailsDialog from './billings/BillingDetailsDialog.vue';
@@ -421,15 +422,6 @@ const {
   errorMessage: 'Nao foi possivel buscar as faturas.',
   getFilters: () => ({ ...filters }),
 });
-
-const getInitials = (value) => (
-  String(value || '')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'FT'
-);
 
 const isBillingPayable = (billing) => (
   ['open', 'partial'].includes(getBillingStatusKey(billing)) && Number(billing?.amount || 0) > 0

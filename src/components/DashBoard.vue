@@ -122,6 +122,7 @@ import Card from 'primevue/card';
 import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import { apiService } from '../services/apiService';
+import { currency } from '../utils/currency';
 
 const startDate = ref('');
 const endDate = ref('');
@@ -188,19 +189,6 @@ const metrics = computed(() => [
     accentClass: 'metric-card__icon--success-soft',
   },
 ]);
-
-const currency = (value) => {
-  const numberValue = Number(value);
-
-  if (Number.isNaN(numberValue)) {
-    return 'R$ 0,00';
-  }
-
-  return numberValue.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
-};
 
 const count = (value) => Number(value || 0).toLocaleString('pt-BR');
 

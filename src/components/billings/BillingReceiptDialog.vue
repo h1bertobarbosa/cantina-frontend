@@ -111,7 +111,7 @@ import Dialog from 'primevue/dialog';
 import Divider from 'primevue/divider';
 import Message from 'primevue/message';
 import { apiService } from '../../services/apiService';
-import { currency } from '../../utils/billingDisplay';
+import { currency } from '../../utils/currency';
 import { formatDate } from '../../utils/formatDate';
 import { normalizeMessages } from '../../utils/normalizeMessages';
 

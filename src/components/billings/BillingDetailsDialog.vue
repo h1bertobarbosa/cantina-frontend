@@ -67,12 +67,12 @@ import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
 import Tag from 'primevue/tag';
 import {
-  currency,
-  formatDateTimeLabel,
   getBillingStatusMeta,
   getPaymentMethodSeverity,
   getPaymentMethodText,
 } from '../../utils/billingDisplay';
+import { currency } from '../../utils/currency';
+import { formatDateTimeLabel } from '../../utils/formatDate';
 
 const visible = defineModel('visible', { type: Boolean, default: false });
 

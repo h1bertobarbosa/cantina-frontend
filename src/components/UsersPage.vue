@@ -84,7 +84,7 @@
             <template #body="{ data }">
               <div class="user-identity">
                 <Avatar
-                  :label="getInitials(data.name)"
+                  :label="getInitials(data.name, 'US')"
                   shape="circle"
                   class="user-identity__avatar"
                 />
@@ -109,7 +109,7 @@
             sort-field="created_at"
           >
             <template #body="{ data }">
-              {{ formatDateLabel(data.createdAt) }}
+              {{ formatDateTimeLabel(data.createdAt) }}
             </template>
           </Column>
 
@@ -299,11 +299,11 @@
         </div>
         <div class="details-item">
           <span class="details-item__label">Criado em</span>
-          <strong>{{ formatDateLabel(currentUserDetails.createdAt) }}</strong>
+          <strong>{{ formatDateTimeLabel(currentUserDetails.createdAt) }}</strong>
         </div>
         <div class="details-item">
           <span class="details-item__label">Atualizado em</span>
-          <strong>{{ formatDateLabel(currentUserDetails.updatedAt) }}</strong>
+          <strong>{{ formatDateTimeLabel(currentUserDetails.updatedAt) }}</strong>
         </div>
       </div>
 
@@ -463,7 +463,9 @@ import Password from 'primevue/password';
 import { jwtDecode } from 'jwt-decode';
 import { usePaginatedList } from '@/composables/usePaginatedList';
 import { apiService } from '@/services/apiService';
-import { formatDateHour } from '@/utils/formatDate';
+import { formatDateTimeLabel } from '@/utils/formatDate';
+import { getInitials } from '@/utils/getInitials';
+import { normalizeMessages } from '@/utils/normalizeMessages';
 
 const {
   items: users,
@@ -525,43 +527,6 @@ const passwordFormErrors = reactive({
   password: '',
   passwordConfirm: '',
 });
-
-const normalizeMessages = (errorData, fallbackMessage = 'Ocorreu um erro.') => {
-  if (!errorData) {
-    return [fallbackMessage];
-  }
-
-  if (errorData.message) {
-    return Array.isArray(errorData.message) ? errorData.message : [errorData.message];
-  }
-
-  if (typeof errorData === 'string') {
-    return [errorData];
-  }
-
-  return [fallbackMessage];
-};
-
-const formatDateLabel = (value, fallback = 'N/A') => {
-  if (!value) {
-    return fallback;
-  }
-
-  try {
-    return formatDateHour(value);
-  } catch (error) {
-    return fallback;
-  }
-};
-
-const getInitials = (value) => (
-  String(value || '')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'US'
-);
 
 const isCurrentUser = (userId) => userId && userId === currentUserId.value;
 

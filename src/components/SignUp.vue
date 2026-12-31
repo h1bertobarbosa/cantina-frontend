@@ -267,6 +267,7 @@ import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Password from 'primevue/password';
 import { apiService } from '../services/apiService';
+import { normalizeMessages } from '../utils/normalizeMessages';
 
 export default {
   name: 'SignUp',
@@ -367,16 +368,6 @@ export default {
       return !Object.values(errors).some(Boolean);
     },
 
-    normalizeApiMessages(errorData, defaultMessage) {
-      if (errorData && errorData.message) {
-        return Array.isArray(errorData.message)
-          ? errorData.message
-          : [errorData.message];
-      }
-
-      return [defaultMessage];
-    },
-
     async login(payload) {
       this.loading = true;
       this.errorMessages = [];
@@ -386,7 +377,7 @@ export default {
 
         if (!response.ok) {
           const errorData = await response.json();
-          this.errorMessages = this.normalizeApiMessages(
+          this.errorMessages = normalizeMessages(
             errorData,
             'Erro ao realizar o login automatico.',
           );
@@ -432,7 +423,7 @@ export default {
         const responseData = await response.json();
 
         if (!response.ok) {
-          this.errorMessages = this.normalizeApiMessages(
+          this.errorMessages = normalizeMessages(
             responseData,
             'Erro ao realizar o cadastro.',
           );

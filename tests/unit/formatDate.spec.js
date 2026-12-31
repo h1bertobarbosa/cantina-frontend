@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   formatDate,
   formatDateHour,
+  formatDateTimeLabel,
   getTodayString,
   startOfLocalDay,
   toInputDate,
@@ -68,4 +69,20 @@ describe("getTodayString", () => {
 
     expect(getTodayString()).toBe("2026-03-05");
   });
+});
+
+describe("formatDateTimeLabel", () => {
+  it("formata data e hora no fuso local", () => {
+    expect(formatDateTimeLabel("2026-03-06T01:30:00Z")).toBe(
+      formatDateHour("2026-03-06T01:30:00Z")
+    );
+  });
+
+  it.each([[null], [undefined], [""], ["abc"]])(
+    "usa o texto alternativo para %j",
+    (value) => {
+      expect(formatDateTimeLabel(value)).toBe("N/A");
+      expect(formatDateTimeLabel(value, "Nao pago")).toBe("Nao pago");
+    }
+  );
 });

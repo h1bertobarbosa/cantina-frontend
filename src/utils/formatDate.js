@@ -43,6 +43,15 @@ export function formatDateHour(date) {
   });
 }
 
+// Data e hora para exibir; vazio ou invalido vira o texto padrao
+export function formatDateTimeLabel(value, fallback = "N/A") {
+  if (!value || Number.isNaN(new Date(value).getTime())) {
+    return fallback;
+  }
+
+  return formatDateHour(value);
+}
+
 // Dia local de hoje, no formato de <input type="date">
 export function getTodayString() {
   const today = new Date();
